@@ -2,1631 +2,869 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b08">
 <title>TT Team Jiu-Jitsu — Painel do Campeonato</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0a0b08;
-    --panel:#15170f;
-    --panel-2:#1d2015;
-    --line:#2a2e1f;
-    --green:#8be33d;
-    --green-deep:#588f22;
-    --green-dim:#3c4a26;
-    --red:#ff5d5a;
-    --red-dim:#4a2622;
-    --gold:#e8c468;
-    --text:#f2f4ea;
-    --text-dim:#98a086;
-    --text-faint:#5b6350;
+    --bg:#0a0b08; --panel:#14160f; --panel-2:#1c1f15; --line:#2a2e1f;
+    --green:#8be33d; --green-dim:#2f3d1c; --red:#ff5d5a; --red-dim:#3d1f1c;
+    --gold:#e8c468; --silver:#cfd5dd; --bronze:#d98b55;
+    --blue:#7fb3ff; --text:#f2f4ea; --dim:#a0a890; --faint:#5f6754;
+    --r:14px;
   }
-  *{box-sizing:border-box;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
   body{
-    margin:0;
-    background:
-      radial-gradient(ellipse at top left, rgba(139,227,61,0.08), transparent 45%),
-      var(--bg);
-    color:var(--text);
-    font-family:'Inter',system-ui,sans-serif;
-    min-height:100vh;
-    padding-bottom:60px;
+    background:radial-gradient(ellipse at top left, rgba(139,227,61,.08), transparent 45%), var(--bg);
+    color:var(--text); font-family:'Inter',system-ui,sans-serif; min-height:100vh;
+    padding-bottom:calc(40px + env(safe-area-inset-bottom));
   }
-  .display{font-family:'Bebas Neue',sans-serif; letter-spacing:0.03em;}
+  button{font-family:inherit; cursor:pointer;}
+  .bebas{font-family:'Bebas Neue',sans-serif; letter-spacing:.03em;}
+  .wrap{max-width:680px; margin:0 auto; padding:0 14px;}
 
-  header.top{
-    padding:22px 18px 16px;
-    border-bottom:2px solid var(--line);
-    background:var(--bg);
-  }
-  .brand-row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
-  .brand-eyebrow{
-    font-size:11px; letter-spacing:0.25em; color:var(--green);
-    text-transform:uppercase; font-weight:700;
-  }
-  h1.display{
-    font-size:34px; margin:2px 0 0; line-height:0.95;
-    color:var(--text);
-  }
-  h1.display span{color:var(--green);}
-  .clock{
-    text-align:right;
-    font-variant-numeric:tabular-nums;
-  }
-  .clock .time{font-size:22px; font-weight:800; font-family:'Bebas Neue',sans-serif; letter-spacing:0.05em;}
-  .clock .label{font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.15em;}
+  /* ---------- HEADER ---------- */
+  header{padding:18px 0 10px;}
+  .brand{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .eyebrow{font-size:10.5px; letter-spacing:.22em; color:var(--green); text-transform:uppercase; font-weight:800;}
+  h1{font-family:'Bebas Neue',sans-serif; font-size:34px; line-height:.95; margin:3px 0 0; letter-spacing:.03em;}
+  h1 span{color:var(--green);}
+  .sub{font-size:12px; color:var(--dim); margin-top:4px;}
+  .clock{text-align:right; font-variant-numeric:tabular-nums;}
+  .clock b{display:block; font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:.05em;}
+  .clock span{font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.15em;}
 
-  .event-banner{
-    margin-top:14px;
-    font-size:12px;
-    font-weight:700;
-    text-align:center;
-    padding:7px 10px;
-    border-radius:8px;
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    color:var(--text-dim);
-  }
-  .event-banner.today{
-    background:rgba(139,227,61,0.1);
-    border-color:var(--green);
-    color:var(--green);
-  }
+  .banner{margin-top:12px; padding:9px 12px; border-radius:10px; font-size:12.5px; font-weight:700;
+    text-align:center; background:var(--panel-2); border:1px solid var(--line); color:var(--dim);}
+  .banner.today{background:rgba(139,227,61,.1); border-color:var(--green); color:var(--green);}
 
-  .next-up-banner{
-    margin-top:8px;
-    font-size:12px;
-    font-weight:700;
-    text-align:center;
-    padding:8px 10px;
-    border-radius:8px;
-    background:rgba(232,196,104,0.1);
-    border:1px solid var(--gold);
-    color:var(--gold);
-  }
+  /* próxima luta */
+  .nextup{margin-top:10px; border:1px solid var(--gold); background:rgba(232,196,104,.08);
+    border-radius:var(--r); padding:10px 12px;}
+  .nextup-title{font-size:10.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--gold);}
+  .nextup-row{display:flex; align-items:center; gap:10px; margin-top:7px; font-size:14px; font-weight:700;}
+  .nextup-row .t{font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--gold); min-width:50px;}
+  .nextup-row .a{margin-left:auto; font-size:11px; font-weight:800; background:var(--gold); color:#0a0b08; padding:3px 8px; border-radius:6px; white-space:nowrap;}
 
-  .btn-shared-toggle{
-    width:100%;
-    margin-top:8px;
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    color:var(--text-dim);
-    padding:8px 10px;
-    border-radius:8px;
-    font-size:11.5px;
-    font-weight:600;
-    cursor:pointer;
-  }
-  .btn-shared-toggle.on{
-    border-color:var(--green);
-    color:var(--green);
-    background:rgba(139,227,61,0.08);
-  }
-  .btn-shared-toggle b{font-weight:800;}
+  /* placar */
+  .score{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:12px;}
+  .score div{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:7px 4px; text-align:center;}
+  .score b{display:block; font-family:'Bebas Neue',sans-serif; font-size:22px; line-height:1;}
+  .score span{font-size:9px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; font-weight:700;}
+  .score .g b{color:var(--gold);} .score .s b{color:var(--silver);} .score .bz b{color:var(--bronze);}
+  .score .l b{color:var(--green);} .score .o b{color:var(--red);}
 
-  .summary-row{
-    display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;
-  }
-  .stat-chip{
-    flex:1 1 auto;
-    min-width:78px;
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:8px 10px;
-    text-align:center;
-  }
-  .stat-chip b{display:block; font-size:20px; font-family:'Bebas Neue',sans-serif;}
-  .stat-chip span{font-size:9.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em;}
-  .stat-chip.tot b{color:var(--text);}
-  .stat-chip.wait b{color:var(--text-dim);}
-  .stat-chip.live b{color:var(--gold);}
-  .stat-chip.out b{color:var(--red);}
-  .stat-chip.done b{color:var(--green);}
+  /* barra fixa: abas + dias + busca */
+  .sticky{position:sticky; top:0; z-index:20; background:rgba(10,11,8,.94); backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px); padding:10px 0; border-bottom:1px solid var(--line);}
+  .tabs, .days{display:flex; gap:6px;}
+  .days{margin-top:8px;}
+  .tab, .day{flex:1; border:1px solid var(--line); background:var(--panel); color:var(--dim);
+    border-radius:10px; padding:10px 6px; font-weight:800; font-size:12.5px; text-transform:uppercase; letter-spacing:.03em;}
+  .tab.on{background:var(--green); color:#0a0b08; border-color:var(--green);}
+  .tab[data-view="absoluto"].on{background:var(--gold); border-color:var(--gold);}
+  .day{padding:8px 6px; font-size:12px; text-transform:none;}
+  .day small{display:block; font-weight:600; font-size:10.5px; opacity:.8; margin-top:1px;}
+  .day.on{border-color:var(--blue); color:var(--blue); background:rgba(127,179,255,.1);}
+  .day.on.dom{border-color:var(--green); color:var(--green); background:rgba(139,227,61,.08);}
+  .search-row{display:flex; gap:6px; margin-top:8px;}
+  .search{flex:1; background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:10px 12px; border-radius:10px; font-size:15px; font-family:inherit; min-width:0;}
+  .search::placeholder{color:var(--faint);}
+  .chip-filter{border:1px solid var(--line); background:var(--panel-2); color:var(--dim); border-radius:10px;
+    padding:0 12px; font-size:12px; font-weight:700; white-space:nowrap;}
+  .chip-filter.on{border-color:var(--gold); color:var(--gold);}
 
-  .medals-row{
-    display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;
-  }
-  .medal-chip{
-    flex:1 1 auto;
-    min-width:64px;
-    text-align:center;
-    padding:7px 8px;
-    border-radius:8px;
-    border:1px solid var(--line);
-    background:var(--panel-2);
-    font-family:'Bebas Neue',sans-serif;
-    font-size:15px;
-    letter-spacing:0.03em;
-  }
-  .medal-chip.gold{border-color:#e8c468; background:rgba(232,196,104,0.08); color:#e8c468;}
-  .medal-chip.silver{border-color:#c7cdd6; background:rgba(199,205,214,0.08); color:#dfe3e8;}
-  .medal-chip.bronze{border-color:#cd7f4a; background:rgba(205,127,74,0.08); color:#e0a276;}
-  .medal-chip.fourth{border-color:var(--line); color:var(--text-dim);}
+  /* ---------- LISTA ---------- */
+  main{padding-top:6px;}
+  .slot{display:flex; align-items:center; gap:10px; margin:18px 0 8px;}
+  .slot .t{font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--green); line-height:1;}
+  .slot .n{font-size:11px; color:var(--faint); font-weight:700;}
+  .slot .warn{margin-left:auto; font-size:10.5px; font-weight:800; color:var(--gold);
+    border:1px solid rgba(232,196,104,.4); padding:3px 8px; border-radius:20px; white-space:nowrap;}
+  .slot.past .t{color:var(--faint);}
+  .slot::after{content:''; flex:1; height:1px; background:var(--line); order:2;}
+  .slot .warn{order:3;}
 
-  .btn-add-absoluto{
-    flex:0 0 auto;
-    background:var(--gold);
-    color:#0a0b08;
-    border:none;
-    padding:9px 14px;
-    border-radius:8px;
-    font-weight:800;
-    font-size:13px;
-    cursor:pointer;
-    white-space:nowrap;
-  }
-  .add-form{
-    max-width:640px;
-    margin:12px auto 0;
-    background:var(--panel-2);
-    border:1px solid var(--gold);
-    border-radius:10px;
-    padding:12px;
-  }
-  .add-form-title{
-    font-size:12px; font-weight:800; text-transform:uppercase;
-    letter-spacing:0.05em; color:var(--gold); margin-bottom:8px;
-  }
-  .add-form-row{margin-bottom:8px;}
-  .add-form-row.two{display:flex; gap:8px;}
-  .add-form input, .add-form select{
-    width:100%;
-    background:var(--panel);
-    border:1px solid var(--line);
-    color:var(--text);
-    padding:9px 10px;
-    border-radius:7px;
-    font-size:14px;
-    font-family:'Inter',sans-serif;
-  }
-  .btn-confirm-add{
-    flex:0 0 auto;
-    background:var(--green);
-    color:#0a0b08;
-    border:none;
-    padding:9px 16px;
-    border-radius:7px;
-    font-weight:800;
-    font-size:13px;
-    cursor:pointer;
-    white-space:nowrap;
-  }
-  .absoluto-tag{
-    color:#0a0b08; background:var(--gold);
-  }
-  .btn-remove-custom{
-    background:transparent; color:var(--red); border:1px solid var(--red-dim);
-    padding:8px 10px; border-radius:8px; font-size:11px; cursor:pointer;
-  }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--r);
+    padding:13px 13px 11px; margin-bottom:10px; position:relative; overflow:hidden;}
+  .card::before{content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--line);}
+  .card.st-live::before{background:var(--gold);}
+  .card.st-out::before{background:var(--red);}
+  .card.st-gold::before{background:var(--gold);}
+  .card.st-silver::before{background:var(--silver);}
+  .card.st-bronze::before{background:var(--bronze);}
+  .card.st-out{opacity:.72;}
+  .card.flash{animation:flash 1.6s ease;}
+  @keyframes flash{0%,40%{box-shadow:0 0 0 2px var(--gold);} 100%{box-shadow:none;}}
+  .nextup-row{cursor:pointer;}
+  .card{scroll-margin-top:190px;}
+  .card.is-now{border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset;}
+  .top{display:flex; gap:10px; align-items:flex-start;}
+  .who{flex:1; min-width:0;}
+  .name{font-size:17.5px; font-weight:800; line-height:1.2;}
+  .cat{font-size:12px; color:var(--dim); margin-top:3px;}
+  .tag-ext{display:inline-block; font-size:10px; font-weight:800; color:var(--gold); border:1px solid rgba(232,196,104,.45);
+    border-radius:5px; padding:1px 5px; margin-left:4px; vertical-align:1px;}
+  .area{flex:0 0 auto; text-align:center; background:var(--panel-2); border:1px solid var(--line); border-radius:10px; padding:5px 9px; min-width:58px;}
+  .area small{display:block; font-size:9px; color:var(--dim); font-weight:800; letter-spacing:.1em;}
+  .area b{display:block; font-family:'Bebas Neue',sans-serif; font-size:26px; line-height:1;}
+  .area.time b{font-size:20px;}
 
-  .view-tabs{
-    display:flex; gap:8px; margin-top:14px;
-  }
-  .view-tab-btn{
-    flex:1;
-    background:var(--panel);
-    border:1px solid var(--line);
-    color:var(--text-dim);
-    padding:10px 12px;
-    border-radius:8px;
-    font-size:13px;
-    font-weight:800;
-    text-transform:uppercase;
-    letter-spacing:0.03em;
-    cursor:pointer;
-  }
-  .view-tab-btn.active{
-    background:var(--green);
-    color:#0a0b08;
-    border-color:var(--green);
-  }
-  .view-tab-btn[data-view="absoluto"].active{
-    background:var(--gold);
-    border-color:var(--gold);
-  }
-  #absolutoCount{
-    font-size:11px; font-weight:700; opacity:0.85;
-  }
+  .pills{display:flex; flex-wrap:wrap; gap:5px; margin-top:9px;}
+  .pill{font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:20px; background:var(--panel-2);
+    border:1px solid var(--line); color:var(--dim); text-transform:uppercase; letter-spacing:.03em;}
+  .pill.now{background:var(--gold); color:#0a0b08; border-color:var(--gold);}
+  .pill.soon{color:var(--gold); border-color:rgba(232,196,104,.5);}
+  .pill.live{color:var(--gold); border-color:var(--gold);}
+  .pill.out{color:var(--red); border-color:var(--red-dim); background:var(--red-dim);}
+  .pill.gold{background:var(--gold); color:#0a0b08; border-color:var(--gold);}
+  .pill.silver{background:var(--silver); color:#0a0b08; border-color:var(--silver);}
+  .pill.bronze{background:var(--bronze); color:#0a0b08; border-color:var(--bronze);}
+  .pill.here{color:var(--green); border-color:var(--green-dim);}
 
-  .name-suggestions{
-    position:absolute;
-    top:100%; left:0; right:0;
-    margin-top:4px;
-    background:var(--panel);
-    border:1px solid var(--gold);
-    border-radius:8px;
-    max-height:220px;
-    overflow-y:auto;
-    z-index:30;
-  }
-  .suggestion-item{
-    padding:9px 12px;
-    font-size:13px;
-    cursor:pointer;
-    border-bottom:1px solid var(--line);
-    display:flex; justify-content:space-between; align-items:center; gap:8px;
-  }
-  .suggestion-item:last-child{border-bottom:none;}
-  .suggestion-item:hover, .suggestion-item:active{background:var(--panel-2);}
-  .suggestion-medal{
-    font-size:10.5px; color:var(--text-dim); white-space:nowrap; flex:0 0 auto;
-  }
-  .result-absoluto-tag{
-    display:inline-block;
-    margin-left:6px;
-    font-size:10.5px;
-    font-weight:700;
-    color:var(--gold);
-  }
+  .opp{margin-top:9px; font-size:12.5px; line-height:1.45; color:var(--dim);
+    background:var(--panel-2); border-radius:10px; padding:8px 10px;}
+  .opp b{color:var(--text);}
+  .opp .note{color:var(--gold); font-weight:600; margin-top:3px;}
 
-  .controls{
-    display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; align-items:center;
-  }
-  input.search{
-    flex:1 1 160px;
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    color:var(--text);
-    padding:9px 12px;
-    border-radius:8px;
-    font-size:14px;
-    font-family:'Inter',sans-serif;
-  }
-  input.search::placeholder{color:var(--text-faint);}
-  select.filter{
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    color:var(--text);
-    padding:9px 10px;
-    border-radius:8px;
-    font-size:13px;
-    font-family:'Inter',sans-serif;
-  }
+  .steps{display:flex; gap:4px; margin-top:10px;}
+  .step{flex:1; text-align:center;}
+  .step i{display:block; height:7px; border-radius:4px; background:var(--panel-2); border:1px solid var(--line);}
+  .step.w i{background:var(--green); border-color:var(--green);}
+  .step.l i{background:var(--red); border-color:var(--red);}
+  .step.cur i{border-color:var(--gold); background:rgba(232,196,104,.25);}
+  .step.skip i{opacity:.35;}
+  .step span{display:block; font-size:9.5px; color:var(--faint); font-weight:800; margin-top:3px; text-transform:uppercase;}
+  .step.cur span{color:var(--gold);}
 
-  main{padding:16px 14px 0; max-width:640px; margin:0 auto;}
+  .ask{margin-top:10px; font-size:12px; color:var(--dim);}
+  .ask b{color:var(--gold);}
+  .act{display:flex; gap:8px; margin-top:6px;}
+  .btn{flex:1; border:none; border-radius:11px; padding:14px 8px; font-weight:800; font-size:15px; text-transform:uppercase; letter-spacing:.04em;}
+  .btn.win{background:var(--green); color:#0a0b08;}
+  .btn.lose{background:transparent; color:var(--red); border:1.5px solid var(--red);}
+  .btn:active{transform:scale(.98);}
+  .result{margin-top:10px; font-size:13px; font-weight:700;}
+  .result.gold{color:var(--gold);} .result.silver{color:var(--silver);} .result.bronze{color:var(--bronze);} .result.out{color:var(--red);}
+  .tools{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap;}
+  .mini{background:transparent; border:1px solid var(--line); color:var(--dim); border-radius:8px; padding:7px 10px; font-size:11.5px; font-weight:700;}
+  .mini.ok{border-color:var(--green-dim); color:var(--green); background:rgba(139,227,61,.06);}
+  .mini.danger{color:var(--red); border-color:var(--red-dim);}
 
-  .section-header{
-    display:flex; align-items:baseline; gap:10px;
-    margin:22px 0 10px;
-    padding-bottom:6px;
-    border-bottom:2px solid var(--green-dim);
-  }
-  .section-header:first-child{margin-top:4px;}
-  .section-header h2{
-    font-family:'Bebas Neue',sans-serif;
-    font-size:22px;
-    letter-spacing:0.04em;
-    margin:0;
-    color:var(--green);
-  }
-  .section-header .count{
-    font-size:11px; color:var(--text-faint); font-weight:600;
-  }
-  .section-header.absoluto-section{
-    border-bottom-color:var(--gold);
-  }
-  .section-header.absoluto-section h2{
-    color:var(--gold);
-  }
+  .empty{text-align:center; color:var(--dim); padding:34px 10px; font-size:13.5px;}
 
-  .note-banner{
-    border:1px dashed var(--green-dim);
-    background:rgba(139,227,61,0.05);
-    color:var(--text-dim);
-    border-radius:8px;
-    padding:9px 12px;
-    font-size:12.5px;
-    margin-bottom:12px;
-  }
-  .note-banner b{color:var(--green);}
+  /* resultados */
+  .res-actions{display:flex; gap:8px; margin:14px 0 4px;}
+  .res-actions .btn{font-size:13px; padding:12px 8px;}
+  .res-group{margin-top:16px;}
+  .res-group h3{font-family:'Bebas Neue',sans-serif; font-size:22px; margin:0 0 6px; letter-spacing:.04em; display:flex; gap:8px; align-items:baseline;}
+  .res-group h3 small{font-family:Inter,sans-serif; font-size:11px; color:var(--faint);}
+  .res-row{display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--panel);
+    border:1px solid var(--line); border-radius:11px; padding:10px 12px; margin-bottom:6px;}
+  .res-row .nm{font-weight:700; font-size:14px;}
+  .res-row .ds{font-size:11px; color:var(--dim); margin-top:2px;}
 
-  .result-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    padding:11px 13px;
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:10px;
-    margin-bottom:8px;
-  }
-  .result-name{
-    font-weight:700;
-    font-size:14px;
-    line-height:1.3;
-  }
-  .result-cat{
-    display:block;
-    font-size:11px;
-    font-weight:500;
-    color:var(--text-dim);
-    margin-top:2px;
-  }
-  .result-tag{
-    flex:0 0 auto;
-    font-size:10.5px;
-    font-weight:800;
-    text-transform:uppercase;
-    letter-spacing:0.03em;
-    padding:5px 10px;
-    border-radius:6px;
-    white-space:nowrap;
-  }
-  .result-tag.gold{background:var(--gold); color:#0a0b08;}
-  .result-tag.silver{background:#c7cdd6; color:#0a0b08;}
-  .result-tag.bronze{background:#cd7f4a; color:#0a0b08;}
-  .result-tag.fourth{background:var(--panel-2); color:var(--text-dim); border:1px solid var(--line);}
-  .result-tag.out{background:var(--red-dim); color:var(--red); border:1px solid var(--red-dim);}
-  .result-tag.live{background:var(--gold); color:#0a0b08;}
-  .result-tag.wait{background:var(--panel-2); color:var(--text-dim); border:1px solid var(--line);}
+  /* absoluto */
+  .abs-box{background:var(--panel); border:1px solid rgba(232,196,104,.45); border-radius:var(--r); padding:12px; margin-top:14px;}
+  .abs-box h3{margin:0 0 4px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--gold);}
+  .abs-box p{margin:0 0 10px; font-size:12px; color:var(--dim);}
+  .field{display:block; margin-bottom:8px;}
+  .field span{display:block; font-size:11px; color:var(--dim); font-weight:700; margin-bottom:3px;}
+  .field input, .field select{width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:10px; border-radius:9px; font-size:15px; font-family:inherit;}
+  .row2{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .sugs{display:flex; flex-wrap:wrap; gap:6px; margin:-2px 0 10px;}
+  .sug{background:var(--panel-2); border:1px solid var(--line); color:var(--text); border-radius:20px; padding:6px 10px; font-size:12px; font-weight:600;}
 
-  .card{
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:12px;
-    padding:14px 14px 12px;
-    margin-bottom:12px;
-    position:relative;
-    transition:opacity .2s;
-  }
-  .card.is-out{
-    border-color:var(--red-dim);
-    background:linear-gradient(180deg, rgba(255,93,90,0.05), var(--panel));
-  }
-  .card.is-done{
-    border-color:var(--green-deep);
-  }
-  .card-top{
-    display:flex; justify-content:space-between; align-items:flex-start; gap:8px;
-  }
-  .name-block .name{
-    font-size:18px; font-weight:800; line-height:1.15;
-  }
-  .meta-row{
-    display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;
-  }
-  .meta-tag{
-    font-size:10.5px;
-    color:var(--text-dim);
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    padding:2px 7px;
-    border-radius:20px;
-    font-weight:600;
-    letter-spacing:0.02em;
-  }
-  .meta-tag.now{
-    color:#0a0b08; background:var(--gold); border-color:var(--gold);
-    font-weight:800;
-  }
-  .status-badge{
-    font-size:10.5px;
-    font-weight:800;
-    text-transform:uppercase;
-    letter-spacing:0.05em;
-    padding:4px 9px;
-    border-radius:6px;
-    white-space:nowrap;
-  }
-  .status-badge.wait{color:var(--text-dim); background:var(--panel-2); border:1px solid var(--line);}
-  .status-badge.live{color:#0a0b08; background:var(--gold);}
-  .status-badge.out{color:var(--red); background:var(--red-dim); border:1px solid var(--red-dim);}
-  .status-badge.done{color:#0a0b08; background:var(--green);}
-  .status-badge.champ{color:#0a0b08; background:linear-gradient(90deg,var(--gold),var(--green));}
+  footer{margin-top:30px; padding-top:16px; border-top:1px solid var(--line); text-align:center;}
+  .foot-actions{display:flex; gap:6px; justify-content:center; flex-wrap:wrap;}
+  .save-note{font-size:11px; color:var(--faint); margin-top:12px; line-height:1.5;}
+  .oss{color:var(--green); font-weight:800;}
+  .history{margin-top:12px; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    max-height:260px; overflow:auto; padding:6px 10px; font-size:12px; color:var(--dim);}
+  .history div{padding:5px 0; border-bottom:1px solid var(--line);}
+  .history div:last-child{border:none;}
+  .history b{color:var(--text);}
 
-  .stripes{
-    display:flex; gap:6px; margin-top:12px;
-  }
-  .stripe-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;}
-  .stripe{
-    width:100%;
-    height:9px;
-    border-radius:3px;
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    position:relative;
-  }
-  .stripe.w{background:var(--green); border-color:var(--green);}
-  .stripe.l{background:var(--red); border-color:var(--red);}
-  .stripe.skip{
-    background:repeating-linear-gradient(45deg, var(--panel-2), var(--panel-2) 3px, #10120b 3px, #10120b 6px);
-    border-style:dashed;
-  }
-  .stripe.active{border-color:var(--gold); box-shadow:0 0 0 2px rgba(232,196,104,0.2);}
-  .stripe-label{
-    font-size:8.5px; color:var(--text-faint); font-weight:700; text-transform:uppercase; letter-spacing:0.02em;
-    white-space:nowrap;
-  }
-
-  .stripe.editable{
-    cursor:pointer;
-    box-shadow:0 0 0 2px rgba(232,196,104,0.5);
-  }
-  .stripe.editable:active{
-    transform:scale(0.94);
-  }
-  .card.is-editing{
-    border-color:var(--gold);
-  }
-  .edit-panel{
-    margin-top:10px;
-    padding-top:10px;
-    border-top:1px dashed var(--gold);
-  }
-  .btn-edit-toggle{
-    flex:0 0 auto;
-    background:transparent;
-    color:var(--gold);
-    border:1px solid var(--gold);
-    padding:8px 10px;
-    border-radius:8px;
-    font-size:11px;
-    font-weight:700;
-    cursor:pointer;
-  }
-
-  .fight-caption{
-    margin-top:10px; font-size:11.5px; color:var(--text-dim);
-  }
-  .fight-caption b{color:var(--gold);}
-
-  .action-row{
-    display:flex; gap:8px; margin-top:6px;
-  }
-  .btn{
-    flex:1;
-    padding:10px 8px;
-    border-radius:8px;
-    font-weight:800;
-    font-size:13px;
-    text-transform:uppercase;
-    letter-spacing:0.04em;
-    border:none;
-    cursor:pointer;
-  }
-  .btn-win{background:var(--green); color:#0a0b08;}
-  .btn-lose{background:transparent; color:var(--red); border:1.5px solid var(--red-dim);}
-  .btn-undo{
-    flex:0 0 auto;
-    background:transparent;
-    color:var(--text-faint);
-    border:1px solid var(--line);
-    padding:8px 10px;
-    border-radius:8px;
-    font-size:11px;
-    cursor:pointer;
-    margin-top:12px;
-  }
-  .bottom-row{display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; gap:8px;}
-  .btn-checkin{
-    background:transparent; color:var(--text-dim); border:1px solid var(--line);
-    padding:8px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;
-  }
-  .btn-checkin.checked{ color:var(--green); border-color:var(--green-deep); background:rgba(139,227,61,0.08); }
-
-  .final-line{
-    margin-top:10px;
-    font-size:12px;
-    color:var(--text-dim);
-  }
-  .final-line b{color:var(--text);}
-
-  .empty-state{
-    text-align:center;
-    color:var(--text-faint);
-    padding:40px 20px;
-    font-size:14px;
-  }
-
-  footer{
-    text-align:center;
-    color:var(--text-faint);
-    font-size:11px;
-    padding:24px 16px 10px;
-  }
-  footer .oss{color:var(--green); font-weight:700;}
-  .footer-actions{
-    display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:12px;
-  }
-  .btn-footer-action{
-    background:var(--panel-2);
-    border:1px solid var(--line);
-    color:var(--text-dim);
-    padding:8px 12px;
-    border-radius:8px;
-    font-size:11.5px;
-    font-weight:700;
-    cursor:pointer;
-  }
-  .history-panel{
-    max-width:640px;
-    margin:0 auto 16px;
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:10px 12px;
-    max-height:260px;
-    overflow-y:auto;
-    text-align:left;
-  }
-  .history-empty{color:var(--text-faint); font-size:12px; text-align:center; padding:10px;}
-  .history-item{
-    font-size:11.5px;
-    color:var(--text-dim);
-    padding:6px 0;
-    border-bottom:1px solid var(--line);
-  }
-  .history-item:last-child{border-bottom:none;}
-  .history-item b{color:var(--text); font-weight:700;}
-
-  .cat-breakdown{
-    display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;
-  }
-  .cat-chip{
-    flex:1 1 auto; min-width:130px;
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:10px;
-    padding:9px 12px;
-    text-align:center;
-  }
-  .cat-chip b{display:block; font-size:12.5px; color:var(--text); margin-bottom:3px;}
-  .cat-chip span{font-size:12px;}
+  .toast{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px);
+    background:var(--text); color:#0a0b08; font-weight:700; font-size:13px; padding:10px 14px; border-radius:10px;
+    display:flex; gap:12px; align-items:center; opacity:0; pointer-events:none; transition:.2s; z-index:50; max-width:92vw;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto;}
+  .toast button{background:#0a0b08; color:var(--text); border:none; border-radius:7px; padding:6px 10px; font-weight:800; font-size:12px;}
 </style>
 </head>
 <body>
-
-<header class="top">
-  <div class="brand-row">
-    <div>
-      <div class="brand-eyebrow">TT Team Jiu-Jitsu</div>
-      <h1 class="display">PAINEL DO <span>CAMPEONATO</span></h1>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div>
+        <div class="eyebrow">TT Team Jiu-Jitsu</div>
+        <h1>PAINEL DO <span>CAMPEONATO</span></h1>
+        <div class="sub" id="eventName"></div>
+      </div>
+      <div class="clock"><b id="clock">--:--</b><span>agora</span></div>
     </div>
-    <div class="clock">
-      <div class="time" id="clockTime">--:--</div>
-      <div class="label">agora</div>
+    <div class="banner" id="banner"></div>
+    <div id="nextUp"></div>
+    <div class="score" id="score"></div>
+  </header>
+
+  <div class="sticky">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-view="lutas">Lutas</button>
+      <button class="tab" data-view="resultados">Resultados</button>
+      <button class="tab" data-view="absoluto">Absoluto <span id="absCount"></span></button>
     </div>
-  </div>
-
-  <div class="event-banner" id="eventBanner"></div>
-
-  <div class="next-up-banner" id="nextUpBanner" style="display:none;"></div>
-
-  <button class="btn-shared-toggle" id="sharedModeToggle">🔗 Sincronizar entre celulares <b>(desligado)</b></button>
-
-  <div class="summary-row" id="summaryRow"></div>
-
-  <div class="medals-row" id="medalsRow"></div>
-
-  <div class="view-tabs" id="viewTabs">
-    <button class="view-tab-btn active" data-view="lutas">Cronograma</button>
-    <button class="view-tab-btn" data-view="absoluto">Absoluto <span id="absolutoCount"></span></button>
-    <button class="view-tab-btn" data-view="resultados">Resultados</button>
-  </div>
-
-  <div class="controls" id="lutasControls">
-    <input type="text" class="search" id="searchInput" placeholder="Buscar atleta...">
-    <select class="filter" id="filterSelect">
-      <option value="all">Todos</option>
-      <option value="wait">Aguardando</option>
-      <option value="live">Em andamento</option>
-      <option value="out">Eliminados</option>
-      <option value="done">Finalizados</option>
-    </select>
-  </div>
-
-  <div class="controls" id="absolutoControls" style="display:none;">
-    <button class="btn-add-absoluto" id="openAddForm">+ Adicionar atleta do Absoluto</button>
-  </div>
-
-  <div class="add-form" id="addForm" style="display:none;">
-    <div class="add-form-title">Adicionar atleta do Absoluto</div>
-    <div class="add-form-row" style="position:relative;">
-      <input type="text" id="newName" placeholder="Nome do atleta (sugere quem já foi medalhado)" autocomplete="off">
-      <input type="hidden" id="newLinkedId" value="">
-      <div class="name-suggestions" id="nameSuggestions" style="display:none;"></div>
-    </div>
-    <div class="add-form-row two">
-      <input type="text" id="newArea" placeholder="Área / mat">
-      <input type="time" id="newTime" placeholder="Horário">
-    </div>
-    <div class="add-form-row two">
-      <select id="newTotal">
-        <option value="1">1 luta</option>
-        <option value="2">2 lutas</option>
-        <option value="3" selected>3 lutas</option>
-        <option value="4">4 lutas</option>
-        <option value="5">5 lutas</option>
-        <option value="6">6 lutas</option>
-      </select>
-      <button class="btn-confirm-add" id="confirmAdd">Adicionar</button>
+    <div class="days" id="days"></div>
+    <div class="search-row" id="searchRow">
+      <input class="search" id="search" type="search" placeholder="Buscar atleta..." autocomplete="off">
+      <button class="chip-filter" id="pendingBtn" title="Mostrar só quem ainda vai lutar">Só pendentes</button>
     </div>
   </div>
-</header>
 
-<main id="cardsContainer"></main>
+  <main id="main"></main>
 
-<footer>
-  <button class="btn-undo" id="resetAllBtn" style="margin:0 0 10px;">Zerar tudo (reiniciar painel)</button>
-  <div class="footer-actions">
-    <button class="btn-footer-action" id="exportBtn">⬇️ Baixar backup</button>
-    <button class="btn-footer-action" id="importBtn">⬆️ Importar backup</button>
-    <button class="btn-footer-action" id="toggleHistoryBtn">📜 Histórico</button>
-  </div>
-  <input type="file" id="importInput" accept="application/json" style="display:none;">
-  <div class="history-panel" id="historyPanel" style="display:none;"></div>
-  <div>Boa sorte, equipe! <span class="oss">OSS!</span></div>
-</footer>
+  <footer>
+    <div class="foot-actions">
+      <button class="mini" id="exportBtn">⬇️ Baixar backup</button>
+      <button class="mini" id="importBtn">⬆️ Importar backup</button>
+      <button class="mini" id="historyBtn">📜 Histórico</button>
+      <button class="mini danger" id="resetBtn">Zerar resultados</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <div class="history" id="history" hidden></div>
+    <div class="save-note" id="saveNote"></div>
+    <div style="margin-top:10px; font-size:12px; color:var(--dim);">Boa sorte, equipe! <span class="oss">OSS!</span></div>
+  </footer>
+</div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Desfazer</button></div>
 
 <script>
 (function(){
-  // ---------- DATA ----------
-  // total = quantidade de lutas do atleta na categoria (bracket).
-  const BASE_ATHLETES = [
-    // Adultos
-    {id:'a01', cat:'adultos', name:'Kaleb', time:'09:00', area:'Área 12', total:2},
-    {id:'a02', cat:'adultos', name:'Rafa', time:'09:00', area:'Área 8', total:3},
-    {id:'a03', cat:'adultos', name:'Helleny', time:'09:00', area:'Área 6', total:2},
-    {id:'a04', cat:'adultos', name:'Julico', time:'09:00', area:'Área 7', total:4},
-    {id:'a05', cat:'adultos', name:'Miguel Fofinho', time:'09:00', area:'Área 7', total:4},
-    {id:'a06', cat:'adultos', name:'Yuri', time:'09:00', area:'Área 9', total:3},
-    {id:'a07', cat:'adultos', name:'Bianca', time:'09:06', area:'Área 2', total:3},
-    {id:'a08', cat:'adultos', name:'Jhonynho', time:'09:18', area:'Área 6', total:3},
-    {id:'a08b', cat:'adultos', name:'Gustavo', time:'09:18', area:'Área 6', total:3},
-    {id:'a09', cat:'adultos', name:'Isabela', time:'09:20', area:'Área 11', total:2},
-    {id:'a10', cat:'adultos', name:'Leticia Amaral', time:'09:20', area:'Área 11', total:3},
-    {id:'a11', cat:'adultos', name:'Caio', time:'09:24', area:'Área 12', total:4},
-    {id:'a12', cat:'adultos', name:'Daniel Chemure', time:'09:36', area:'Área 8', total:3},
-    {id:'a13', cat:'adultos', name:'Tonet', time:'09:42', area:'Área 1', total:4},
-    {id:'a14', cat:'adultos', name:'Bruno Cordeiro', time:'09:42', area:'Área 1', total:4},
-    {id:'a15', cat:'adultos', name:'Ana Laura', time:'09:54', area:'Área 9', total:3},
-    {id:'a16', cat:'adultos', name:'Davi', time:'10:12', area:'Área 6', total:3},
-    {id:'a17', cat:'adultos', name:'Juilson (Índio)', time:'10:24', area:'Área 2', total:2},
-    {id:'a18', cat:'adultos', name:'Matheus Silva', time:'10:30', area:'Área 10', total:3},
-    {id:'a19', cat:'adultos', name:'Laguna', time:'10:36', area:'Área 3', total:1},
-    {id:'a20', cat:'adultos', name:'Renan Mendes', time:'11:00', area:'Área 10', total:2},
-    {id:'a21', cat:'adultos', name:'Marielle', time:'11:00', area:'Área 6', total:1},
-    {id:'a22', cat:'adultos', name:'Guilherme', time:'11:06', area:'Área 6', total:2},
-    {id:'a23', cat:'adultos', name:'Oscar', time:'11:18', area:'Área 1', total:2},
-    {id:'a24', cat:'adultos', name:'Aliane India', time:'11:18', area:'Área 3', total:1},
-    {id:'a25', cat:'adultos', name:'Brayan', time:'11:24', area:'Área 12', total:1},
-    {id:'a26', cat:'adultos', name:'João Cogrossi (Menor)', time:'17:45', area:'Área 6', total:2},
-    // Kids
-    {id:'k01', cat:'kids', name:'Daniel Gabillan', time:'15:09', area:'Área 3', total:1},
-    {id:'k08', cat:'kids', name:'Mariana Vidal Gomes', time:'14:45', area:'Área 7', total:2},
-    {id:'k02', cat:'kids', name:'Arthur dos Santos', time:'16:15', area:'Área 4', total:2},
-    {id:'k03', cat:'kids', name:'Manu', time:'16:45', area:'Área 9', total:1},
-    {id:'k04', cat:'kids', name:'Livia', time:'16:57', area:'Área 8', total:2},
-    {id:'k05', cat:'kids', name:'Gabriela Mendes', time:'17:07', area:'Área 3', total:2},
-    {id:'k06', cat:'kids', name:'Davi Passos Valencio', time:'17:30', area:'Área 7', total:2},
-    {id:'k07', cat:'kids', name:'Helena', time:'S/ Luta', area:'—', total:0, fixedMedal:'gold'},
-    // Projeto Céu das Artes (Sábado)
-    {id:'p01', cat:'projeto', name:'Helena Lopes Da Silva', time:'14:51', area:'Área 5', total:2},
-    {id:'p02', cat:'projeto', name:'Arthur Felipe Carvalho', time:'15:09', area:'Área 7', total:3},
-    {id:'p03', cat:'projeto', name:'Benjamin De Castro Santos', time:'15:33', area:'Área 8', total:3},
-    {id:'p04', cat:'projeto', name:'Sofhy Isadora Zamboni Ribeiro', time:'15:57', area:'Área 12', total:3},
-    {id:'p05', cat:'projeto', name:'Stefany Gonçalves Correa', time:'16:09', area:'Área 2', total:4},
-    {id:'a27', cat:'adultos', name:'Jardel', time:'S/ Luta', area:'—', total:0, fixedMedal:'gold'},
-  ];
+'use strict';
 
-  let CUSTOM_ATHLETES = []; // atletas do Absoluto, adicionados na hora do evento
-  function allAthletes(){ return BASE_ATHLETES.concat(CUSTOM_ATHLETES); }
+/* =====================================================================
+   DADOS DO CAMPEONATO — para um campeonato novo, troque só este bloco.
+   day: 'sab' | 'dom'   total: nº de lutas até o título (já sem "passa direto")
+   opp: [1ª luta, luta seguinte se vencer]   (dados das chaves da FJJPR)
+   ===================================================================== */
+const EVENT = {
+  name: '8ª Etapa Circuito Paranaense 2026 · Ginásio do Tarumã, Curitiba',
+  key: '8etapa2026',
+  days: {
+    sab: {date:'2026-12-05', label:'Sábado', short:'05/12', desc:'Kids e juvenil'},
+    dom: {date:'2026-12-06', label:'Domingo', short:'06/12', desc:'Adulto e master'},
+  },
+  absolutoInfo: 'Inscrição do absoluto na premiação, até 15:00, para quem medalhar na categoria. Os absolutos começam às 16:00.',
+};
 
-  const CATS = [
-    {key:'adultos', label:'Adultos'},
-    {key:'kids', label:'Kids'},
-    {key:'projeto', label:'Projeto Céu das Artes'},
-  ];
+const ATHLETES = [
+  // ===== SÁBADO 05/12 =====
+  {id:'k01', day:'sab', name:'Julia Souza Soares', time:'10:24', area:'7', total:4, info:'Infantil B · Branca · Pluma', inChave:9, opp:['Lorena de Melo Pacheco Martins (Avant Jiu Jitsu)', 'Isabelle Erbrecht Rocha (Dom Fight)']},
+  {id:'k02', day:'sab', name:'Estevão Sum Colares', time:'10:36', area:'9', total:3, info:'Infantil A · Cinza · Pena', inChave:8, opp:['Dom Araújo dos Anjos de Campos (DC Team)', 'Anthony Gabriel Ferreira Ferracine (Loyalty) ou Eduardo Maia Vieira (Gracie Barra)']},
+  {id:'k03', day:'sab', name:'Alice Boechat Cordeiro', time:'12:18', area:'6', total:1, info:'Infantil B · Branca · Pesado', inChave:3, bye:true, opp:['Neriah Hadassa (Gracie Barra) ou Daniela Maria Leoncio (GB Centro Ponta Grossa)']},
+  {id:'k04', day:'sab', name:'Nicolly Dutra Cardoso', time:'12:22', area:'10', total:3, info:'Infanto Juvenil A · Branca · Pluma', inChave:7, opp:['Heloyze Vitória Tavares do Nascimento (Mitra BJJ)', 'Sophia Godoy do Nascimento (Carlson Gracie Barone)']},
+  {id:'k05', day:'sab', name:'Yasmin Valentina Boechat Cordeiro', time:'13:06', area:'3', total:2, info:'Infanto Juvenil A · Branca · Médio', inChave:6, bye:true, opp:['Nicolly Fernanda Moreira de Almeida Pereira (ALB) ou Ana Clara de Castro Ribeiro (Gracie Barra)', 'Maria Júlia Holtz (Gracie Barra), Giovana de Nardo Picanço (Avant) ou Lara do Nascimento Godoy (Arte e Caminho)']},
+  {id:'k06', day:'sab', name:'Lavínia Santos Putrique', time:'15:12', area:'8', total:2, info:'Infanto Juvenil B · Branca · Médio', inChave:4, opp:['Samara Beatriz dos Santos (Checkmat)', 'Alexia Larissa Gomes de Mello (Kaiçara) ou Julia Eleonora Moura Frankiewicz (Loyalty)']},
+  {id:'k07', day:'sab', name:'Anthoni Narciso Fagundes', time:'15:52', area:'1', total:4, info:'Infanto Juvenil B · Branca · Meio-pesado', inChave:13, opp:['Gabriel Mathias Finizola da Silva (Vends Jiu Jitsu)', 'Bryan Demétrio de Oliveira (Arena Jiu-Jitsu)']},
+  {id:'a01', day:'sab', name:'Brenno Costa', time:'17:54', area:'8', total:3, info:'Juvenil · Azul · Pesado', inChave:8, opp:['Luan Prestes Zulkievicz (DC Team)', 'João Vitor Oliveira (CT Junior Araujo) ou Bruno Bochnia (Gracie Barra)']},
+  // ===== DOMINGO 06/12 =====
+  {id:'a02', day:'dom', name:'Kaleb Honorato', time:'09:00', area:'6', total:2, info:'Adulto · Branca · Galo', inChave:6, bye:true, opp:['Gabriel Almeida (Mitra BJJ) ou Henrique Pontes (Manaus Team)', 'Lucas Miguel de Oliveira (DC Team), Marcelo de Siqueira (Lospanthors) ou Rafael Delaterra (IFPR Arena)']},
+  {id:'a03', day:'dom', name:'Miguel Pires Mendes', time:'09:00', area:'4', total:6, info:'Adulto · Branca · Leve', inChave:35, opp:['Murillo Abel Torres de Lima (Dojô Coelho)', 'Ángel Tamaronis (Sapo Grappling Team)']},
+  {id:'a04', day:'dom', name:'Tatiana Carmo', time:'09:00', area:'9', total:5, info:'Adulto · Branca · Médio', inChave:19, opp:['Maria Fernanda Gusso (Gracie Barra)', 'Gabryella Berlim (Academia OCSJJ)']},
+  {id:'a05', day:'dom', name:'Juliano Serafim', time:'09:00', area:'2', total:5, info:'Adulto · Branca · Médio', ext:'inscrito pela Academia OCSJJ', inChave:34, bye:true, opp:['Antonio Mancini (CM System)', 'Mikael de Jesus Santos (Gracie Barra), André Teixeira (I.C Delta BJJ) ou Marcos Ferreira (Hex Jiu-Jitsu)']},
+  {id:'a06', day:'dom', name:'Jhony de Oliveira Rodrigues', time:'10:06', area:'7', total:4, info:'Adulto · Azul · Pluma', inChave:11, opp:['João Daniel Arantes (Projeto Holy Vision)', 'Luiz Antonio de Brito Mattos (Red Lions)'], note:'Daniel Chemure está na mesma chave, mas eles só se enfrentam na final.'},
+  {id:'a07', day:'dom', name:'Daniel Victor Chemure', time:'10:06', area:'7', total:3, info:'Adulto · Azul · Pluma', inChave:11, bye:true, opp:['Rafael Muniz (Red Lions)', 'Eryk Melgarejo Cunha (Everson Rocha BJJ), Nicolas Manoel de Lima (JFC Almeida) ou Miguel Rodrigues (Checkmat)'], note:'Jhony está na mesma chave, mas eles só se enfrentam na final.'},
+  {id:'a08', day:'dom', name:'Ana Clara Perez Gonçalves', time:'10:12', area:'1', total:2, info:'Adulto · Branca · Pesado', inChave:4, opp:['Ana Carolina Lazarotto (Mitra BJJ)', 'Final contra Helleny Uchoa (TT Team) ou Kellyn Motta'], note:'Se ela e a Helleny vencerem a 1ª luta, a final é entre as duas.'},
+  {id:'a09', day:'dom', name:'Helleny Uchoa', time:'10:12', area:'1', total:2, info:'Adulto · Branca · Pesado', inChave:4, opp:['Kellyn Motta (Caio Cezar Ferreira Silva)', 'Final contra Ana Clara (TT Team) ou Ana Carolina Lazarotto'], note:'Se ela e a Ana Clara vencerem a 1ª luta, a final é entre as duas.'},
+  {id:'a10', day:'dom', name:'Bruno Henrique Batista Gonçalves', time:'10:12', area:'10', total:5, info:'Adulto · Azul · Leve', inChave:22, opp:['Tiago Gomes (Cidade da Luta)', 'Felipe Wada (Arena Jiu-Jitsu)']},
+  {id:'a11', day:'dom', name:'Junior Tonet', time:'10:45', area:'5', total:5, info:'Adulto · Azul · Médio', ext:'inscrito pela Academia OCSJJ', inChave:21, opp:['Max Sechta de Santana (Fight Club CT Araucária)', 'Eric Amancio (Gracie Barra)']},
+  {id:'a12', day:'dom', name:'Renan Mendes', time:'12:42', area:'10', total:3, info:'Master 1 · Branca · Leve', inChave:11, bye:true, opp:['Breno Costa (Checkmat) ou Lucas Takahara (Rollin Jiu-Jitsu)', 'João Henrique Ceolin (Loyalty), Rafael Chunques (My King Is Immortal) ou Valdir Júnior (Gracie Barra)']},
+  {id:'a13', day:'dom', name:'Marielle Pereira', time:'12:51', area:'5', total:1, info:'Master 1 · Branca · Leve', inChave:2, opp:['Francielle Ramos (Alliance Paraná)']},
+  {id:'a14', day:'dom', name:'Oscar Gonçalves', time:'13:06', area:'9', total:3, info:'Master 1 · Azul · Médio', inChave:9, bye:true, opp:['Felipe Augusto dos Santos Raimundo (Checkmat)', 'Marlon Novelletto (CM System) ou Gabriel de Vasconcelos Rosa (Gracie Barra)']},
+  {id:'a15', day:'dom', name:'Diogo Filipowski', time:'13:36', area:'6', total:2, info:'Master 1 · Roxa · Médio', inChave:4, opp:['Bruno Araújo Marques (Academia OCSJJ)', 'Final contra Eronaldo Lima Brandão Junior (Arena) ou Jeferson Nascimento (Loyalty)']},
+  {id:'a16', day:'dom', name:'Guilherme Vinicius Pereira da Silva', time:'13:39', area:'4', total:3, info:'Master 1 · Azul · Meio-pesado', inChave:10, bye:true, opp:['José Cassiano Lucio (Gracie Barra Arapoti)', 'Douglas de Andrade (Checkmat), Marcelo José Almeida Borges (TMD House) ou Cristiano Zortéa (GFBJJ)']},
+  {id:'a17', day:'dom', name:'Isabela Lopes', time:'', area:'P', total:0, info:'Adulto · Roxa · Médio', inChave:1, fixedMedal:'gold', note:'Sozinha na chave: campeã sem lutar. É candidata ao Absoluto.'},
+];
 
-  const STORAGE_KEY = 'fights_state_v2';
-  let state = {}; // { [athleteId]: [null|'W'|'L', ...] }
-  let currentFilter = 'all';
-  let searchTerm = '';
-  let currentView = 'lutas'; // 'lutas' ou 'absoluto'
-  let editModeCards = new Set(); // ids dos cards em modo de edição
-  let editSelection = {}; // id -> índice da luta sendo editada no momento
-  let sharedMode = false; // sincronizar entre celulares (dado visível a quem abrir o painel)
-  let checkinState = {}; // { athleteId: true }
-  let historyLog = []; // [{ts, name, message}]
-
-  const CUSTOM_KEY = 'custom_athletes_v1';
-  const CHECKIN_KEY = 'checkin_state_v1';
-  const HISTORY_KEY = 'history_log_v1';
-  const SHARED_PREF_KEY = 'shared_mode_pref_v1'; // preferência do aparelho, sempre privada
-
-  function delay(ms){ return new Promise(res=>setTimeout(res, ms)); }
-  async function saveWithRetry(fn, label, retries){
-    retries = retries === undefined ? 2 : retries;
-    for(let attempt=0; attempt<=retries; attempt++){
-      try{
-        await fn();
-        return true;
-      }catch(e){
-        if(attempt < retries){
-          await delay(700 * (attempt+1));
-        } else {
-          console.error('Falha ao salvar (' + label + ') após ' + (retries+1) + ' tentativas', e);
-          return false;
-        }
+/* =====================================================================
+   ARMAZENAMENTO
+   No GitHub Pages: salva no próprio aparelho (localStorage).
+   Dentro do Claude (window.storage existe): usa o armazenamento de lá.
+   ===================================================================== */
+const STORE_KEY = 'ttpainel_' + EVENT.key + '_v1';
+const store = {
+  kind: (window.storage && typeof window.storage.get === 'function') ? 'claude' : 'local',
+  async load(){
+    try{
+      if(this.kind === 'claude'){
+        const r = await window.storage.get(STORE_KEY, false);
+        return r && r.value ? JSON.parse(r.value) : null;
       }
-    }
-  }
-
-  async function loadCustomAthletes(){
+      const raw = localStorage.getItem(STORE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ console.warn('load falhou', e); return null; }
+  },
+  async save(data){
+    const raw = JSON.stringify(data);
     try{
-      const res = await window.storage.get(CUSTOM_KEY, sharedMode);
-      if(res && res.value) return JSON.parse(res.value);
-    }catch(e){ /* ainda não existe */ }
-    return [];
+      if(this.kind === 'claude'){ await window.storage.set(STORE_KEY, raw, false); }
+      else { localStorage.setItem(STORE_KEY, raw); }
+      return true;
+    }catch(e){ console.error('save falhou', e); toast('⚠️ Não consegui salvar. Baixe um backup.'); return false; }
   }
-  async function saveCustomAthletes(){
-    await saveWithRetry(
-      ()=>window.storage.set(CUSTOM_KEY, JSON.stringify(CUSTOM_ATHLETES), sharedMode),
-      'atletas do absoluto'
-    );
-  }
+};
 
-  // ---------- STORAGE (lutas) ----------
-  async function loadState(){
-    try{
-      const res = await window.storage.get(STORAGE_KEY, sharedMode);
-      if(res && res.value) return JSON.parse(res.value);
-    }catch(e){ /* key doesn't exist yet */ }
-    return {};
-  }
-  async function saveState(){
-    await saveWithRetry(
-      ()=>window.storage.set(STORAGE_KEY, JSON.stringify(state), sharedMode),
-      'resultados das lutas'
-    );
-  }
+// Estado: results[id] = ['W','L',...] na ordem das lutas
+let DB = {results:{}, checkin:{}, custom:[], history:[]};
 
-  // ---------- STORAGE (check-in) ----------
-  async function loadCheckin(){
-    try{
-      const res = await window.storage.get(CHECKIN_KEY, sharedMode);
-      if(res && res.value) return JSON.parse(res.value);
-    }catch(e){ /* ainda não existe */ }
-    return {};
-  }
-  async function saveCheckin(){
-    await saveWithRetry(
-      ()=>window.storage.set(CHECKIN_KEY, JSON.stringify(checkinState), sharedMode),
-      'check-in'
-    );
-  }
+function persist(){ store.save(DB); }
+function log(msg){
+  DB.history.push({t: hhmm(now()), d: todayISO(), m: msg});
+  if(DB.history.length > 400) DB.history = DB.history.slice(-400);
+}
 
-  // ---------- STORAGE (histórico) ----------
-  async function loadHistory(){
-    try{
-      const res = await window.storage.get(HISTORY_KEY, sharedMode);
-      if(res && res.value) return JSON.parse(res.value);
-    }catch(e){ /* ainda não existe */ }
-    return [];
-  }
-  async function saveHistory(){
-    await saveWithRetry(
-      ()=>window.storage.set(HISTORY_KEY, JSON.stringify(historyLog), sharedMode),
-      'histórico'
-    );
-  }
-  function pushHistory(message){
-    const time = new Date().toTimeString().slice(0,5);
-    historyLog.push({time, message});
-    if(historyLog.length > 300) historyLog = historyLog.slice(-300);
-    saveHistory();
-  }
+/* =====================================================================
+   RELÓGIO (aceita ?agora=2026-12-06T09:05 para testar)
+   ===================================================================== */
+const params = new URLSearchParams(location.search);
+const fakeNow = params.get('agora');
+const fakeStart = Date.now();
+function now(){
+  if(fakeNow){ const base = new Date(fakeNow); if(!isNaN(base)) return new Date(base.getTime() + (Date.now()-fakeStart)); }
+  return new Date();
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+function hhmm(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function todayISO(){ const d = now(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function toMin(t){ if(!t) return 9999; const [h,m] = t.split(':').map(Number); return h*60+m; }
+function eventDayToday(){
+  const t = todayISO();
+  for(const k in EVENT.days){ if(EVENT.days[k].date === t) return k; }
+  return null;
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-  // ---------- MODO SINCRONIZADO (compartilhado entre celulares) ----------
-  async function loadSharedPref(){
-    try{
-      const res = await window.storage.get(SHARED_PREF_KEY, false);
-      if(res && res.value) return JSON.parse(res.value) === true;
-    }catch(e){ /* ainda não existe */ }
-    return false;
+/* =====================================================================
+   REGRAS DA CHAVE (FJJPR/CBJJ: sem disputa de 3º lugar)
+   Perder a final = prata · perder a semifinal = bronze · antes disso = eliminado
+   ===================================================================== */
+function all(){ return ATHLETES.concat(DB.custom); }
+function res(a){ return DB.results[a.id] || (DB.results[a.id] = []); }
+function roundName(a, i){
+  const left = a.total - 1 - i;
+  if(left === 0) return 'Final';
+  if(left === 1) return 'Semifinal';
+  if(left === 2) return 'Quartas';
+  return (i+1) + 'ª luta';
+}
+function roundShort(a, i){
+  const left = a.total - 1 - i;
+  if(left === 0) return 'Final';
+  if(left === 1) return 'Semi';
+  if(left === 2) return 'Quartas';
+  return 'Luta ' + (i+1);
+}
+function medal(a){
+  if(a.fixedMedal) return a.fixedMedal;
+  const r = res(a);
+  if(!r.length) return null;
+  const i = r.length - 1;
+  if(r[i] === 'W') return (r.length === a.total) ? 'gold' : null;
+  const left = a.total - 1 - i;
+  if(left === 0) return 'silver';
+  if(left === 1) return 'bronze';
+  return null;
+}
+// wait | live | out | gold | silver | bronze
+function status(a){
+  if(a.fixedMedal) return a.fixedMedal;
+  const r = res(a);
+  if(!r.length) return 'wait';
+  const m = medal(a);
+  if(m) return m;
+  if(r[r.length-1] === 'L') return 'out';
+  return 'live';
+}
+function finished(a){ const s = status(a); return s !== 'wait' && s !== 'live'; }
+function currentFight(a){ return finished(a) ? -1 : res(a).length; }
+
+const MEDAL_TXT = {gold:'🥇 Ouro', silver:'🥈 Prata', bronze:'🥉 Bronze'};
+const DAY_OF = a => a.day || eventDayToday() || 'dom';
+
+function timing(a){
+  // 'now' (na hora / atrasado até 60 min), 'soon' (próximos 30 min) ou null
+  if(!a.time || status(a) !== 'wait' || DAY_OF(a) !== eventDayToday()) return null;
+  const diff = toMin(a.time) - toMin(hhmm(now()));
+  if(diff <= 0 && diff > -90) return 'now';
+  if(diff > 0 && diff <= 30) return 'soon';
+  return null;
+}
+
+/* =====================================================================
+   AÇÕES
+   ===================================================================== */
+let lastUndo = null;
+function mark(id, val){
+  const a = all().find(x=>x.id===id); if(!a || finished(a)) return;
+  const i = res(a).length;
+  const label = roundName(a, i);
+  res(a).push(val);
+  DB.checkin[a.id] = true;
+  const m = medal(a);
+  let msg = `${a.name}: ${val==='W'?'venceu':'perdeu'} a ${label}`;
+  if(m) msg += ` → ${MEDAL_TXT[m]}`; else if(status(a)==='out') msg += ' → eliminado(a)';
+  log(msg); persist(); render();
+  lastUndo = id;
+  toast(msg, true);
+}
+function undo(id){
+  const a = all().find(x=>x.id===id); if(!a) return;
+  const r = res(a); if(!r.length) return;
+  const v = r.pop();
+  log(`${a.name}: desfeito "${v==='W'?'venceu':'perdeu'}" da ${roundName(a, r.length)}`);
+  persist(); render();
+  toast('Resultado desfeito');
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+let view = 'lutas';
+let day = eventDayToday() || (params.get('dia') === 'dom' ? 'dom' : 'sab');
+let q = '';
+let onlyPending = false;
+let historyOpen = false;
+
+const $ = s => document.querySelector(s);
+
+function renderHeader(){
+  $('#eventName').textContent = EVENT.name;
+  $('#clock').textContent = hhmm(now());
+  const today = eventDayToday();
+  const b = $('#banner');
+  if(today){
+    b.className = 'banner today';
+    b.textContent = `🥋 Hoje é dia de campeonato (${EVENT.days[today].desc.toLowerCase()}). Boa sorte, equipe!`;
+  } else {
+    const first = new Date(EVENT.days.sab.date + 'T00:00:00');
+    const t0 = new Date(todayISO() + 'T00:00:00');
+    const d = Math.round((first - t0) / 86400000);
+    b.className = 'banner';
+    b.textContent = d > 0
+      ? `Faltam ${d} dia${d>1?'s':''}. Sábado 05/12: kids e juvenil · Domingo 06/12: adulto e master`
+      : 'O campeonato já aconteceu. Veja os resultados na aba Resultados.';
   }
-  async function saveSharedPref(){
-    try{ await window.storage.set(SHARED_PREF_KEY, JSON.stringify(sharedMode), false); }catch(e){}
+  // próxima luta
+  const nu = $('#nextUp');
+  if(!today){ nu.innerHTML = ''; return; }
+  const nowM = toMin(hhmm(now()));
+  const pend = all().filter(a=>DAY_OF(a)===today && a.time && status(a)==='wait' && toMin(a.time) > nowM - 90)
+    .sort((x,y)=>toMin(x.time)-toMin(y.time));
+  if(!pend.length){ nu.innerHTML = ''; return; }
+  const firstT = toMin(pend[0].time);
+  const rows = pend.filter(a=>toMin(a.time) <= firstT + 15).slice(0,5);
+  nu.innerHTML = `<div class="nextup"><div class="nextup-title">⏭️ Próximas lutas</div>${
+    rows.map(a=>`<div class="nextup-row" data-jump="${a.id}" role="button"><span class="t">${esc(a.time)}</span><span>${esc(a.name)}</span><span class="a">ÁREA ${esc(a.area)}</span></div>`).join('')
+  }</div>`;
+}
+
+function renderScore(){
+  const L = all();
+  const c = {gold:0, silver:0, bronze:0, live:0, out:0};
+  L.forEach(a=>{ const s = status(a); if(c[s] !== undefined) c[s]++; });
+  $('#score').innerHTML = `
+    <div class="g"><b>${c.gold}</b><span>Ouro</span></div>
+    <div class="s"><b>${c.silver}</b><span>Prata</span></div>
+    <div class="bz"><b>${c.bronze}</b><span>Bronze</span></div>
+    <div class="l"><b>${c.live}</b><span>Na chave</span></div>
+    <div class="o"><b>${c.out}</b><span>Eliminados</span></div>`;
+  $('#absCount').textContent = DB.custom.length ? `(${DB.custom.length})` : '';
+}
+
+function renderDays(){
+  const el = $('#days');
+  if(view === 'absoluto'){ el.style.display = 'none'; return; }
+  el.style.display = 'flex';
+  el.innerHTML = Object.keys(EVENT.days).map(k=>{
+    const d = EVENT.days[k];
+    const list = ATHLETES.filter(a=>a.day===k);
+    const left = list.filter(a=>!finished(a)).length;
+    return `<button class="day ${k} ${day===k?'on':''}" data-day="${k}">${d.label} ${d.short}<small>${list.length} atletas · ${left ? left + ' pendentes' : 'tudo concluído'}</small></button>`;
+  }).join('');
+  $('#searchRow').style.display = 'flex';
+  $('#pendingBtn').classList.toggle('on', onlyPending);
+  $('#pendingBtn').style.display = view === 'lutas' ? '' : 'none';
+}
+
+function matches(a){
+  if(q){
+    const n = a.name.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+    const t = q.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+    if(!n.includes(t)) return false;
   }
-  async function setSharedMode(newVal){
-    if(newVal === sharedMode) return;
-    const previousState = state, previousCustom = CUSTOM_ATHLETES, previousCheckin = checkinState, previousHistory = historyLog;
-    sharedMode = newVal;
-    await saveSharedPref();
-    if(sharedMode){
-      const remoteState = await loadState();
-      const remoteCustom = await loadCustomAthletes();
-      const remoteCheckin = await loadCheckin();
-      const remoteHistory = await loadHistory();
-      const remoteHasData = Object.keys(remoteState).length > 0 || remoteCustom.length > 0;
-      if(remoteHasData){
-        state = remoteState;
-        CUSTOM_ATHLETES = remoteCustom;
-        checkinState = remoteCheckin;
-        historyLog = remoteHistory;
-      } else {
-        state = previousState;
-        CUSTOM_ATHLETES = previousCustom;
-        checkinState = previousCheckin;
-        historyLog = previousHistory;
-        await saveState(); await saveCustomAthletes(); await saveCheckin(); await saveHistory();
-      }
+  if(onlyPending && finished(a)) return false;
+  return true;
+}
+
+function cardHTML(a){
+  const s = status(a);
+  const r = res(a);
+  const cur = currentFight(a);
+  const tm = timing(a);
+  const pills = [];
+  if(tm === 'now') pills.push('<span class="pill now">É agora</span>');
+  if(tm === 'soon') pills.push('<span class="pill soon">Em breve</span>');
+  if(s === 'live') pills.push(`<span class="pill live">Na chave · próxima: ${roundName(a,cur)}</span>`);
+  if(s === 'out') pills.push('<span class="pill out">Eliminado</span>');
+  if(s === 'gold' || s === 'silver' || s === 'bronze') pills.push(`<span class="pill ${s}">${MEDAL_TXT[s]}</span>`);
+  if(a.total > 0) pills.push(`<span class="pill">${a.total} luta${a.total>1?'s':''} até o título</span>`);
+  if(a.inChave) pills.push(`<span class="pill">${a.inChave} na chave</span>`);
+  if(DB.checkin[a.id] && s === 'wait') pills.push('<span class="pill here">✓ Chegou</span>');
+
+  let opp = '';
+  if(a.opp && a.opp.length && !finished(a)){
+    const first = r.length === 0;
+    opp = `<div class="opp">`;
+    if(first){
+      opp += `<div><b>${a.total===1?'Final':'1ª luta'}${a.bye?' (passa a 1ª rodada direto)':''}:</b> ${esc(a.opp[0])}</div>`;
+      if(a.opp[1]) opp += `<div><b>Se vencer:</b> ${esc(a.opp[1])}</div>`;
+    } else if(r.length === 1 && a.opp[1]){
+      opp += `<div><b>Próxima:</b> ${esc(a.opp[1])}</div>`;
     } else {
-      state = await loadState();
-      CUSTOM_ATHLETES = await loadCustomAthletes();
-      checkinState = await loadCheckin();
-      historyLog = await loadHistory();
+      opp += `<div><b>Próxima:</b> ${roundName(a,cur)}. Confira o adversário na chave.</div>`;
     }
-    allAthletes().forEach(ensureAthleteState);
-    updateSharedModeUI();
-    render();
-  }
-  function updateSharedModeUI(){
-    const btn = document.getElementById('sharedModeToggle');
-    if(!btn) return;
-    btn.classList.toggle('on', sharedMode);
-    btn.innerHTML = sharedMode
-      ? '🔗 Sincronizado entre celulares <b>(ligado)</b>'
-      : '🔗 Sincronizar entre celulares <b>(desligado)</b>';
+    if(a.note) opp += `<div class="note">⚠️ ${esc(a.note)}</div>`;
+    opp += `</div>`;
+  } else if(a.note && (a.fixedMedal || !finished(a))){
+    opp = `<div class="opp"><div class="note">${esc(a.note)}</div></div>`;
   }
 
-  function ensureAthleteState(a){
-    if(!state[a.id] || !Array.isArray(state[a.id]) || state[a.id].length !== a.total){
-      state[a.id] = new Array(a.total).fill(null);
-    }
-  }
-
-  // ---------- BRACKET LOGIC ----------
-  // Regra: a penúltima luta é a semifinal. Perder ANTES da semifinal elimina
-  // (não segue nas demais). Perder a semifinal NÃO elimina: ainda tem mais
-  // uma luta (disputa de 3º lugar). Ganhar a semifinal leva à final.
-  // Quem tem só 1 luta: luta única e decisiva, sem fase.
-
-  function eliminatedAtIndex(a){
-    const f = state[a.id];
-    if(a.total <= 2) return -1; // sem fase anterior à semifinal
-    for(let i=0; i<=a.total-3; i++){
-      if(f[i] === 'L') return i;
-    }
-    return -1;
-  }
-  function isEliminated(a){
-    return eliminatedAtIndex(a) !== -1;
-  }
-  function activeIndex(a){
-    const f = state[a.id];
-    if(isEliminated(a)) return -1;
-    for(let i=0;i<f.length;i++){ if(f[i]===null) return i; }
-    return -1;
-  }
-  function fightLabel(a, i){
-    const f = state[a.id];
-    if(a.total === 1) return 'Luta única';
-    if(i < a.total - 2) return 'Luta ' + (i+1);
-    if(i === a.total - 2) return 'Semifinal';
-    // última luta
-    const semiRes = f[a.total-2];
-    if(semiRes === 'W') return 'Final';
-    if(semiRes === 'L') return 'Disputa de 3º lugar';
-    return 'Final / 3º lugar';
-  }
-  function shortLabel(a, i){
-    const f = state[a.id];
-    if(a.total === 1) return 'ÚNICA';
-    if(i < a.total - 2) return 'L' + (i+1);
-    if(i === a.total - 2) return 'SF';
-    const semiRes = f[a.total-2];
-    if(semiRes === 'W') return 'FINAL';
-    if(semiRes === 'L') return '3º';
-    return 'F/3º';
-  }
-  // Medalha: quem vence a última luta fica em 1º; quem perde a última luta
-  // (tendo vindo da semifinal vencida) fica em 2º; quem vence a disputa de
-  // 3º lugar fica em 3º; quem perde a disputa de 3º lugar fica em 4º.
-  function medalOf(a){
-    if(a.fixedMedal) return a.fixedMedal;
-    const f = state[a.id];
-    if(a.total === 1){
-      if(f[0]===null) return null;
-      return f[0]==='W' ? 'gold' : 'silver';
-    }
-    const semiRes = f[a.total-2];
-    const lastRes = f[a.total-1];
-    if(lastRes === null) return null;
-    if(semiRes === 'W') return lastRes === 'W' ? 'gold' : 'silver';
-    return lastRes === 'W' ? 'bronze' : 'fourth';
-  }
-  function outcomeText(a){
-    const m = medalOf(a);
-    if(m === null) return null;
-    if(m === 'gold') return '🥇 1º lugar';
-    if(m === 'silver') return '🥈 2º lugar';
-    if(m === 'bronze') return '🥉 3º lugar';
-    return '4º lugar';
-  }
-  function statusOf(a){
-    const f = state[a.id];
-    if(isEliminated(a)) return 'out';
-    if(f[0]===null) return 'wait';
-    const idx = activeIndex(a);
-    if(idx === -1){
-      return medalOf(a) === 'gold' ? 'champ' : 'done';
-    }
-    return 'live';
-  }
-  function nowStr(){
-    const d = new Date();
-    return d.toTimeString().slice(0,5);
-  }
-  const EVENT_DATE = '2026-08-29'; // sábado do campeonato
-  function todayStr(){
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth()+1).padStart(2,'0');
-    const day = String(d.getDate()).padStart(2,'0');
-    return `${y}-${m}-${day}`;
-  }
-  function isEventDay(){
-    return todayStr() === EVENT_DATE;
-  }
-  function daysUntilEvent(){
-    const today = new Date(todayStr() + 'T00:00:00');
-    const event = new Date(EVENT_DATE + 'T00:00:00');
-    return Math.round((event - today) / (1000*60*60*24));
-  }
-  function isNow(a){
-    return statusOf(a)==='wait' && isEventDay() && a.time <= nowStr();
-  }
-
-  function setResult(a, idx, result){
-    state[a.id][idx] = result;
-    pushHistory(`${a.name}: ${fightLabel(a, idx)} marcada como ${result==='W'?'Venceu':'Perdeu'}`);
-    saveState();
-    render();
-  }
-  function undoLast(a){
-    const f = state[a.id];
-    for(let i=f.length-1;i>=0;i--){
-      if(f[i]!==null){
-        f[i]=null;
-        pushHistory(`${a.name}: desfeita a última luta marcada`);
-        break;
-      }
-    }
-    saveState();
-    render();
-  }
-
-  // ---------- RENDER ----------
-  function renderSummary(){
-    const el = document.getElementById('summaryRow');
-    const counts = {wait:0, live:0, out:0, done:0, champ:0};
-    const medals = {gold:0, silver:0, bronze:0, fourth:0};
-    allAthletes().forEach(a=>{
-      counts[statusOf(a)]++;
-      const m = medalOf(a);
-      if(m) medals[m]++;
-    });
-    const finished = counts.done + counts.champ;
-    el.innerHTML = `
-      <div class="stat-chip tot"><b>${allAthletes().length}</b><span>Atletas</span></div>
-      <div class="stat-chip wait"><b>${counts.wait}</b><span>Aguardando</span></div>
-      <div class="stat-chip live"><b>${counts.live}</b><span>Em luta</span></div>
-      <div class="stat-chip out"><b>${counts.out}</b><span>Eliminados</span></div>
-      <div class="stat-chip done"><b>${finished}</b><span>Finalizados</span></div>
-    `;
-    const medalsEl = document.getElementById('medalsRow');
-    medalsEl.innerHTML = `
-      <div class="medal-chip gold"><b>🥇 ${medals.gold}</b></div>
-      <div class="medal-chip silver"><b>🥈 ${medals.silver}</b></div>
-      <div class="medal-chip bronze"><b>🥉 ${medals.bronze}</b></div>
-      <div class="medal-chip fourth"><b>4º ${medals.fourth}</b></div>
-    `;
-  }
-
-  function statusBadgeHTML(a){
-    const s = statusOf(a);
-    if(s==='wait') return isNow(a) ? '<span class="status-badge live">Agora</span>' : '<span class="status-badge wait">Aguardando</span>';
-    if(s==='live') return '<span class="status-badge live">Em andamento</span>';
-    if(s==='out') return '<span class="status-badge out">Eliminado</span>';
-    if(s==='champ') return `<span class="status-badge champ">${outcomeText(a)}</span>`;
-    return `<span class="status-badge done">${outcomeText(a)}</span>`;
-  }
-
-  function cardHTML(a){
-    const f = state[a.id];
-    const s = statusOf(a);
-    const idx = activeIndex(a);
-    const elimIdx = eliminatedAtIndex(a);
-    const isEditing = editModeCards.has(a.id);
-    const editIdx = editSelection[a.id];
-
-    let stripesHTML = '';
+  let steps = '';
+  if(a.total > 0){
+    steps = '<div class="steps">';
     for(let i=0;i<a.total;i++){
-      let cls = 'stripe';
-      if(f[i]==='W') cls += ' w';
-      else if(f[i]==='L') cls += ' l';
-      else if(s==='out') cls += ' skip';
-      else if(i===idx) cls += ' active';
-      const canEditThis = isEditing && f[i] !== null;
-      if(canEditThis) cls += ' editable';
-      const editAttr = canEditThis ? `data-editstripe="${a.id}:${i}"` : '';
-      stripesHTML += `<div class="stripe-col"><div class="${cls}" ${editAttr}></div><div class="stripe-label">${shortLabel(a,i)}</div></div>`;
+      let cls = 'step';
+      if(r[i]==='W') cls += ' w';
+      else if(r[i]==='L') cls += ' l';
+      else if(i === cur) cls += ' cur';
+      else if(finished(a)) cls += ' skip';
+      steps += `<div class="${cls}"><i></i><span>${roundShort(a,i)}</span></div>`;
     }
-
-    let actionRow = '';
-    if(idx !== -1 && !isEditing){
-      actionRow = `
-        <div class="fight-caption">Resultado da <b>${fightLabel(a, idx)}</b>:</div>
-        <div class="action-row">
-          <button class="btn btn-win" data-id="${a.id}" data-idx="${idx}" data-res="W">Venceu</button>
-          <button class="btn btn-lose" data-id="${a.id}" data-idx="${idx}" data-res="L">Perdeu</button>
-        </div>`;
-    }
-
-    let editPanel = '';
-    if(isEditing){
-      if(typeof editIdx === 'number'){
-        editPanel = `
-          <div class="edit-panel">
-            <div class="fight-caption">Editando <b>${fightLabel(a, editIdx)}</b>:</div>
-            <div class="action-row">
-              <button class="btn btn-win" data-editset="${a.id}:${editIdx}:W">Venceu</button>
-              <button class="btn btn-lose" data-editset="${a.id}:${editIdx}:L">Perdeu</button>
-            </div>
-            <button class="btn-undo" data-editclear="${a.id}:${editIdx}" style="margin-top:8px;">Limpar este resultado</button>
-          </div>`;
-      } else {
-        editPanel = `<div class="edit-panel"><div class="fight-caption">Toque numa luta já marcada acima para corrigir o resultado.</div></div>`;
-      }
-    }
-
-    let finalLine = '';
-    if(a.fixedMedal){
-      finalLine = `<div class="final-line">Sem luta na categoria — colocação garantida.</div>`;
-    } else if(s==='out'){
-      finalLine = `<div class="final-line">Perdeu a <b>${fightLabel(a, elimIdx)}</b> — eliminado(a), não segue nas demais lutas.</div>`;
-    } else if(s==='done' || s==='champ'){
-      const wins = f.filter(x=>x==='W').length;
-      const losses = f.filter(x=>x==='L').length;
-      finalLine = `<div class="final-line"><b>${wins}</b> vitória(s) · <b>${losses}</b> derrota(s) em ${a.total} luta(s).</div>`;
-    }
-
-    const showUndo = f.some(x=>x!==null);
-    const canEdit = a.total > 0 && f.some(x=>x!==null);
-    const luteText = a.total === 0 ? 'Sem luta' : (a.total + (a.total>1 ? ' lutas' : ' luta'));
-    const nowTag = isNow(a) ? '<span class="meta-tag now">Agora</span>' : '';
-    const absolutoTag = a.cat === 'absoluto' ? '<span class="meta-tag absoluto-tag">Absoluto</span>' : '';
-    const removeBtn = a.cat === 'absoluto' ? `<button class="btn-remove-custom" data-remove="${a.id}">Remover</button>` : '';
-    const editToggleBtn = canEdit ? `<button class="btn-edit-toggle" data-edittoggle="${a.id}">${isEditing ? 'Fechar edição' : 'Editar'}</button>` : '';
-    const isCheckedIn = !!checkinState[a.id];
-    const checkinBtn = a.total > 0 ? `<button class="btn-checkin ${isCheckedIn?'checked':''}" data-checkin="${a.id}">${isCheckedIn ? '✅ Chegou' : '⬜ Marcar chegada'}</button>` : '';
-
-    return `
-      <div class="card ${s==='out'?'is-out':''} ${(s==='done'||s==='champ')?'is-done':''} ${isEditing?'is-editing':''}" data-cardid="${a.id}">
-        <div class="card-top">
-          <div class="name-block">
-            <div class="name">${a.name}</div>
-            <div class="meta-row">
-              <span class="meta-tag">${a.time}</span>
-              <span class="meta-tag">${a.area}</span>
-              <span class="meta-tag">${luteText}</span>
-              ${absolutoTag}
-              ${nowTag}
-            </div>
-          </div>
-          ${statusBadgeHTML(a)}
-        </div>
-        <div class="stripes">${stripesHTML}</div>
-        ${actionRow}
-        ${editPanel}
-        ${finalLine}
-        ${(showUndo || removeBtn || editToggleBtn || checkinBtn) ? `<div class="bottom-row">${checkinBtn}${showUndo && !isEditing ? `<button class="btn-undo" data-undo="${a.id}">Desfazer última</button>` : ''}${editToggleBtn}${removeBtn}</div>` : ''}
-      </div>
-    `;
+    steps += '</div>';
   }
 
-  function matchesFilters(a){
-    if(searchTerm.trim()){
-      const term = searchTerm.trim().toLowerCase();
-      if(!a.name.toLowerCase().includes(term)) return false;
-    }
-    if(currentFilter !== 'all'){
-      const s = statusOf(a);
-      if(currentFilter==='done'){
-        if(!(s==='done' || s==='champ')) return false;
-      } else if(s !== currentFilter){
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function outcomeBucket(a){
-    const s = statusOf(a);
-    if(s === 'champ') return 'gold';
-    if(s === 'out') return 'out';
-    if(s === 'live') return 'live';
-    if(s === 'wait') return 'wait';
-    return medalOf(a) || 'done'; // silver, bronze ou fourth
-  }
-
-  const BUCKET_LABELS = {
-    gold:'🥇 1º Lugar', silver:'🥈 2º Lugar', bronze:'🥉 3º Lugar', fourth:'4º Lugar',
-    out:'Eliminados', live:'Em andamento', wait:'Aguardando'
-  };
-  const BUCKET_TAG_LABELS = {
-    gold:'1º Lugar', silver:'2º Lugar', bronze:'3º Lugar', fourth:'4º Lugar',
-    out:'Eliminado(a)', live:'Em andamento', wait:'Aguardando'
-  };
-  const BUCKET_ORDER = ['gold','silver','bronze','fourth','out','live','wait'];
-
-  function catLabelOf(a){
-    if(a.cat==='adultos') return 'Adultos';
-    if(a.cat==='kids') return 'Kids';
-    if(a.cat==='projeto') return 'Projeto Céu das Artes';
-    return 'Absoluto';
-  }
-
-  function resultRowHTML(a, bucketKey, linkedAbsoluto){
-    let subLine = `${catLabelOf(a)} · ${a.area}`;
-    if(bucketKey === 'out'){
-      const idx = eliminatedAtIndex(a);
-      subLine += ` · perdeu a ${fightLabel(a, idx)}`;
-    }
-    let absolutoTag = '';
-    if(linkedAbsoluto){
-      const lb = outcomeBucket(linkedAbsoluto);
-      absolutoTag = `<span class="result-absoluto-tag">· Absoluto: ${BUCKET_TAG_LABELS[lb]}</span>`;
-    }
-    return `
-      <div class="result-row">
-        <div class="result-name">${a.name}<span class="result-cat">${subLine}${absolutoTag}</span></div>
-        <div class="result-tag ${bucketKey}">${BUCKET_TAG_LABELS[bucketKey]}</div>
+  let action = '';
+  if(cur !== -1 && a.total > 0){
+    action = `<div class="ask">Resultado da <b>${roundName(a,cur)}</b>:</div>
+      <div class="act">
+        <button class="btn win" data-mark="${a.id}" data-v="W">Venceu</button>
+        <button class="btn lose" data-mark="${a.id}" data-v="L">Perdeu</button>
       </div>`;
+  } else if(finished(a) && !a.fixedMedal){
+    const w = r.filter(x=>x==='W').length;
+    const txt = s === 'out'
+      ? `Perdeu ${r.length===1?'a':'na'} ${roundName(a, r.length-1)} · ${w} vitória${w===1?'':'s'}`
+      : `${MEDAL_TXT[s]} · ${w} vitória${w===1?'':'s'} em ${r.length} luta${r.length>1?'s':''}`;
+    action = `<div class="result ${s}">${txt}</div>`;
+  } else if(a.fixedMedal){
+    action = `<div class="result gold">${MEDAL_TXT.gold} garantido (sem adversário)</div>`;
   }
 
-  const RANK_ORDER = {gold:0, silver:1, bronze:2, fourth:3, out:4, live:5, wait:6};
-
-  function renderAbsolutoSection(){
-    const items = CUSTOM_ATHLETES.filter(matchesFilters);
-    if(items.length === 0) return '';
-    const sorted = items.slice().sort((a,b)=>{
-      const ra = RANK_ORDER[outcomeBucket(a)], rb = RANK_ORDER[outcomeBucket(b)];
-      if(ra !== rb) return ra - rb;
-      return a.time.localeCompare(b.time);
-    });
-    let html = `<div class="section-header absoluto-section"><h2>🥋 Absoluto</h2><span class="count">${sorted.length}</span></div>`;
-    sorted.forEach(a=>{ html += resultRowHTML(a, outcomeBucket(a)); });
-    return html;
+  const tools = [];
+  if(a.total > 0 && s === 'wait'){
+    tools.push(`<button class="mini ${DB.checkin[a.id]?'ok':''}" data-checkin="${a.id}">${DB.checkin[a.id]?'✓ Chegou':'Marcar chegada'}</button>`);
   }
+  if(r.length) tools.push(`<button class="mini" data-undo="${a.id}">↩ Desfazer último</button>`);
+  if(a.custom) tools.push(`<button class="mini danger" data-remove="${a.id}">Remover</button>`);
 
-  function renderCategoryBreakdown(){
-    const cats = ['adultos','kids','projeto'];
-    let html = '<div class="cat-breakdown">';
-    cats.forEach(c=>{
-      const items = BASE_ATHLETES.filter(a=>a.cat===c);
-      const g = items.filter(a=>medalOf(a)==='gold').length;
-      const s = items.filter(a=>medalOf(a)==='silver').length;
-      const b = items.filter(a=>medalOf(a)==='bronze').length;
-      html += `<div class="cat-chip"><b>${catLabelOf({cat:c})}</b><span>🥇${g} · 🥈${s} · 🥉${b}</span></div>`;
-    });
-    html += '</div>';
-    return html;
+  const cls = ['card', 'st-'+s, tm==='now'?'is-now':''].join(' ');
+  const right = view === 'absoluto'
+    ? `<div class="area time"><small>HORA</small><b>${esc(a.time||'--')}</b></div>`
+    : `<div class="area"><small>ÁREA</small><b>${esc(a.area)}</b></div>`;
+  return `<div class="${cls}" data-id="${a.id}">
+    <div class="top">
+      <div class="who">
+        <div class="name">${esc(a.name)}</div>
+        <div class="cat">${esc(a.info||'')}${a.ext?`<span class="tag-ext">${esc(a.ext)}</span>`:''}${view==='absoluto'?` · Área ${esc(a.area)}`:''}</div>
+      </div>
+      ${right}
+    </div>
+    <div class="pills">${pills.join('')}</div>
+    ${opp}${steps}${action}
+    ${tools.length?`<div class="tools">${tools.join('')}</div>`:''}
+  </div>`;
+}
+
+function renderLutas(){
+  const list = ATHLETES.filter(a=>a.day===day && matches(a))
+    .sort((x,y)=>toMin(x.time)-toMin(y.time) || x.name.localeCompare(y.name));
+  if(!list.length) return `<div class="empty">${q||onlyPending ? 'Ninguém encontrado com esse filtro.' : 'Nenhum atleta neste dia.'}</div>`;
+  const groups = [];
+  list.forEach(a=>{
+    const key = a.time || 'Sem luta';
+    let g = groups.find(x=>x.key===key);
+    if(!g){ g = {key, items:[]}; groups.push(g); }
+    g.items.push(a);
+  });
+  const nowM = toMin(hhmm(now()));
+  const isToday = eventDayToday() === day;
+  return groups.map(g=>{
+    const areas = new Set(g.items.filter(a=>!finished(a)).map(a=>a.area));
+    const warn = areas.size > 1 ? `<span class="warn">⚠️ ${areas.size} áreas ao mesmo tempo</span>` : '';
+    const past = isToday && g.key !== 'Sem luta' && toMin(g.key) < nowM - 90 ? 'past' : '';
+    return `<div class="slot ${past}"><span class="t">${esc(g.key)}</span><span class="n">${g.items.length} atleta${g.items.length>1?'s':''}</span>${warn}</div>`
+      + g.items.map(cardHTML).join('');
+  }).join('');
+}
+
+function renderResultados(){
+  const L = all().filter(a=>(a.custom || a.day===day) && matches(a));
+  const groups = [
+    ['gold','🥇 Ouro'], ['silver','🥈 Prata'], ['bronze','🥉 Bronze'],
+    ['live','Ainda na chave'], ['out','Eliminados'], ['wait','Aguardando'],
+  ];
+  let html = `<div class="res-actions">
+    <button class="btn win" id="copyBtn">📋 Copiar resumo p/ WhatsApp</button>
+  </div>`;
+  let any = false;
+  groups.forEach(([k,label])=>{
+    const items = L.filter(a=>status(a)===k).sort((x,y)=>toMin(x.time)-toMin(y.time));
+    if(!items.length) return;
+    any = true;
+    html += `<div class="res-group"><h3>${label} <small>${items.length}</small></h3>` + items.map(a=>{
+      const r = res(a);
+      let ds = esc(a.info || '');
+      if(a.custom) ds = 'Absoluto' + (a.info ? ' · ' + esc(a.info) : '');
+      if(k === 'out') ds += ` · perdeu ${r.length===1?'a':'na'} ${roundName(a, r.length-1)}`;
+      if(k === 'wait' && a.time) ds += ` · ${esc(a.time)} · Área ${esc(a.area)}`;
+      return `<div class="res-row"><div><div class="nm">${esc(a.name)}</div><div class="ds">${ds}</div></div>${
+        MEDAL_TXT[k] ? `<span class="pill ${k}">${MEDAL_TXT[k]}</span>` : ''}</div>`;
+    }).join('') + `</div>`;
+  });
+  if(!any) html += `<div class="empty">Ninguém encontrado.</div>`;
+  return html;
+}
+
+function summaryText(){
+  const L = all();
+  const by = k => L.filter(a=>status(a)===k);
+  const line = a => `• ${a.name}${a.custom?' (Absoluto)':' (' + (a.info||'') + ')'}`;
+  let t = `🥋 *TT TEAM: ${EVENT.name.split(' · ')[0]}*\n`;
+  const g = by('gold'), s = by('silver'), b = by('bronze');
+  t += `\n🥇 *Ouro (${g.length})*\n` + (g.map(line).join('\n') || '—');
+  t += `\n\n🥈 *Prata (${s.length})*\n` + (s.map(line).join('\n') || '—');
+  t += `\n\n🥉 *Bronze (${b.length})*\n` + (b.map(line).join('\n') || '—');
+  const pend = L.filter(a=>!finished(a)).length;
+  if(pend) t += `\n\n⏳ ${pend} atleta${pend>1?'s':''} ainda por lutar`;
+  t += `\n\nOSS! 🤙`;
+  return t;
+}
+
+function renderAbsoluto(){
+  const medalists = ATHLETES.filter(a=>['gold','silver','bronze'].includes(status(a)) && !DB.custom.some(c=>c.linkedId===a.id));
+  let html = `<div class="abs-box">
+    <h3>+ Adicionar atleta no Absoluto</h3>
+    <p>${esc(EVENT.absolutoInfo)}</p>
+    ${medalists.length ? `<div class="sugs">${medalists.map(a=>`<button class="sug" data-sug="${a.id}">${MEDAL_TXT[status(a)].split(' ')[0]} ${esc(a.name.split(' ')[0])} ${esc(a.name.split(' ').slice(-1)[0])}</button>`).join('')}</div>` : ''}
+    <label class="field"><span>Nome</span><input id="absName" placeholder="Nome do atleta" autocomplete="off"></label>
+    <input type="hidden" id="absLinked">
+    <div class="row2">
+      <label class="field"><span>Área</span><input id="absArea" inputmode="numeric" placeholder="ex: 3"></label>
+      <label class="field"><span>Horário</span><input id="absTime" type="time" value="16:00"></label>
+      <label class="field"><span>Lutas até o título</span>
+        <select id="absTotal">${[1,2,3,4,5].map(n=>`<option value="${n}" ${n===3?'selected':''}>${n}</option>`).join('')}</select></label>
+    </div>
+    <button class="btn win" id="absAdd" style="width:100%;">Adicionar</button>
+  </div>`;
+  const list = DB.custom.filter(matches).sort((x,y)=>toMin(x.time)-toMin(y.time));
+  html += list.length ? `<div class="slot"><span class="t" style="color:var(--gold)">Absoluto</span><span class="n">${list.length}</span></div>` + list.map(cardHTML).join('')
+    : `<div class="empty">Ninguém no absoluto ainda.</div>`;
+  return html;
+}
+
+function render(){
+  // preserva o que está sendo digitado no formulário do absoluto
+  const keep = view==='absoluto' && document.getElementById('absName') ? {
+    n: $('#absName').value, l: $('#absLinked').value, ar: $('#absArea').value, t: $('#absTime').value, tot: $('#absTotal').value,
+    focus: document.activeElement && document.activeElement.id
+  } : null;
+
+  renderHeader(); renderScore(); renderDays();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.view===view));
+  const main = $('#main');
+  if(view === 'lutas') main.innerHTML = renderLutas();
+  else if(view === 'resultados') main.innerHTML = renderResultados();
+  else main.innerHTML = renderAbsoluto();
+
+  if(keep){
+    $('#absName').value = keep.n; $('#absLinked').value = keep.l; $('#absArea').value = keep.ar;
+    $('#absTime').value = keep.t; $('#absTotal').value = keep.tot;
+    if(keep.focus && document.getElementById(keep.focus)) document.getElementById(keep.focus).focus();
   }
+  if(historyOpen) renderHistory();
+  $('#saveNote').innerHTML = store.kind === 'local'
+    ? 'Os resultados ficam salvos <b>neste aparelho</b>. Para passar para outro celular, use "Baixar backup" e "Importar backup".'
+    : 'Os resultados ficam salvos no armazenamento do Claude.';
+}
 
-  function renderResultsHTML(){
-    const absolutoMap = {};
-    CUSTOM_ATHLETES.forEach(c=>{ if(c.linkedId) absolutoMap[c.linkedId] = c; });
+function renderHistory(){
+  const el = $('#history');
+  el.innerHTML = DB.history.length
+    ? DB.history.slice().reverse().map(h=>`<div><b>${esc(h.t)}</b> ${esc(h.m)}</div>`).join('')
+    : '<div>Nenhuma alteração ainda.</div>';
+}
 
-    const breakdownHtml = renderCategoryBreakdown();
-    let bodyHtml = '';
-    let any = false;
+let toastTimer = null;
+function toast(msg, withUndo){
+  $('#toastMsg').textContent = msg;
+  $('#toastUndo').style.display = withUndo ? '' : 'none';
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ $('#toast').classList.remove('show'); lastUndo = null; }, withUndo ? 6000 : 2200);
+}
 
-    const absHtml = renderAbsolutoSection();
-    if(absHtml){ bodyHtml += absHtml; any = true; }
+/* ---------- eventos ---------- */
+$('#tabs').addEventListener('click', e=>{
+  const b = e.target.closest('.tab'); if(!b) return;
+  view = b.dataset.view; render(); window.scrollTo({top: $('.sticky').offsetTop, behavior:'smooth'});
+});
+$('#days').addEventListener('click', e=>{
+  const b = e.target.closest('.day'); if(!b) return;
+  day = b.dataset.day; render();
+});
+$('#search').addEventListener('input', e=>{ q = e.target.value.trim(); render(); });
+$('#pendingBtn').addEventListener('click', ()=>{ onlyPending = !onlyPending; render(); });
+$('#nextUp').addEventListener('click', e=>{
+  const r = e.target.closest('[data-jump]'); if(!r) return;
+  const a = all().find(x=>x.id===r.dataset.jump); if(!a) return;
+  view = 'lutas'; if(a.day) day = a.day; q = ''; $('#search').value = ''; onlyPending = false; render();
+  const el = document.querySelector(`.card[data-id="${a.id}"]`);
+  if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1600); }
+});
+$('#toastUndo').addEventListener('click', ()=>{ if(lastUndo){ undo(lastUndo); lastUndo = null; } });
 
-    const list = BASE_ATHLETES.filter(matchesFilters);
-    BUCKET_ORDER.forEach(key=>{
-      const items = list.filter(a=>outcomeBucket(a)===key).sort((x,y)=>x.time.localeCompare(y.time));
-      if(items.length === 0) return;
-      any = true;
-      bodyHtml += `<div class="section-header"><h2>${BUCKET_LABELS[key]}</h2><span class="count">${items.length}</span></div>`;
-      items.forEach(a=>{ bodyHtml += resultRowHTML(a, key, absolutoMap[a.id]); });
-    });
-    if(!any){
-      bodyHtml = `<div class="empty-state">Nenhum resultado encontrado com esse filtro.</div>`;
-    }
-    return breakdownHtml + bodyHtml;
+$('#main').addEventListener('click', e=>{
+  const m = e.target.closest('[data-mark]');
+  if(m){ mark(m.dataset.mark, m.dataset.v); return; }
+  const u = e.target.closest('[data-undo]');
+  if(u){ undo(u.dataset.undo); return; }
+  const c = e.target.closest('[data-checkin]');
+  if(c){
+    const id = c.dataset.checkin; const a = all().find(x=>x.id===id);
+    DB.checkin[id] = !DB.checkin[id];
+    log(`${a.name}: ${DB.checkin[id]?'chegada marcada':'chegada desmarcada'}`);
+    persist(); render(); return;
   }
-
-  function render(){
-    allAthletes().forEach(ensureAthleteState);
-    renderSummary();
-
-    document.getElementById('absolutoCount').textContent =
-      CUSTOM_ATHLETES.length ? '(' + CUSTOM_ATHLETES.length + ')' : '';
-
-    const container = document.getElementById('cardsContainer');
-    let html = '';
-
-    if(currentView === 'resultados'){
-      html = renderResultsHTML();
-      container.innerHTML = html;
-      return;
+  const rm = e.target.closest('[data-remove]');
+  if(rm){
+    const a = DB.custom.find(x=>x.id===rm.dataset.remove);
+    if(a && confirm(`Remover ${a.name} do absoluto?`)){
+      DB.custom = DB.custom.filter(x=>x.id!==a.id);
+      delete DB.results[a.id];
+      log(`${a.name}: removido(a) do absoluto`); persist(); render();
     }
-
-    const pool = currentView === 'absoluto'
-      ? CUSTOM_ATHLETES
-      : BASE_ATHLETES;
-    const sorted = pool.slice().sort((a,b)=> a.time.localeCompare(b.time));
-    const filtered = sorted.filter(matchesFilters);
-
-    if(currentView === 'absoluto' && CUSTOM_ATHLETES.length === 0){
-      html += `<div class="empty-state">Nenhum atleta do absoluto adicionado ainda. Use o botão acima assim que souber quem se inscreveu.</div>`;
-    } else if(filtered.length === 0){
-      html += `<div class="empty-state">Nenhum atleta encontrado com esse filtro.</div>`;
-    } else {
-      filtered.forEach(a=>{ html += cardHTML(a); });
-    }
-
-    container.innerHTML = html;
-
-    container.querySelectorAll('[data-res]').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        const a = allAthletes().find(x=>x.id===btn.dataset.id);
-        setResult(a, parseInt(btn.dataset.idx,10), btn.dataset.res);
-      });
-    });
-    container.querySelectorAll('[data-undo]').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        const a = allAthletes().find(x=>x.id===btn.dataset.undo);
-        undoLast(a);
-      });
-    });
+    return;
   }
-
-  document.getElementById('viewTabs').addEventListener('click', (e)=>{
-    const btn = e.target.closest('.view-tab-btn');
-    if(!btn) return;
-    currentView = btn.dataset.view;
-    document.querySelectorAll('.view-tab-btn').forEach(b=>b.classList.toggle('active', b===btn));
-    document.getElementById('lutasControls').style.display = (currentView === 'lutas' || currentView === 'resultados') ? 'flex' : 'none';
-    document.getElementById('absolutoControls').style.display = currentView === 'absoluto' ? 'flex' : 'none';
-    if(currentView !== 'absoluto'){
-      document.getElementById('addForm').style.display = 'none';
-    }
-    render();
-  });
-
-  // ---------- INIT ----------
-  document.getElementById('searchInput').addEventListener('input', (e)=>{
-    searchTerm = e.target.value; render();
-  });
-  document.getElementById('filterSelect').addEventListener('change', (e)=>{
-    currentFilter = e.target.value; render();
-  });
-  document.getElementById('resetAllBtn').addEventListener('click', ()=>{
-    if(confirm('Isso vai apagar todos os resultados marcados no painel. Tem certeza?')){
-      state = {};
-      allAthletes().forEach(ensureAthleteState);
-      pushHistory('Painel zerado — todos os resultados foram apagados.');
-      saveState();
-      render();
-    }
-  });
-
-  document.getElementById('openAddForm').addEventListener('click', ()=>{
-    const form = document.getElementById('addForm');
-    const isHidden = form.style.display === 'none';
-    form.style.display = isHidden ? 'block' : 'none';
-    if(isHidden){
-      const now = new Date();
-      document.getElementById('newTime').value = now.toTimeString().slice(0,5);
-      document.getElementById('newName').focus();
-    } else {
-      document.getElementById('nameSuggestions').style.display = 'none';
-    }
-  });
-
-  function medaledBaseAthletes(){
-    return BASE_ATHLETES.filter(a=>{
-      const m = medalOf(a);
-      return m === 'gold' || m === 'silver' || m === 'bronze';
-    });
+  const sg = e.target.closest('[data-sug]');
+  if(sg){
+    const a = ATHLETES.find(x=>x.id===sg.dataset.sug);
+    $('#absName').value = a.name; $('#absLinked').value = a.id; return;
   }
-  function updateNameSuggestions(){
-    const box = document.getElementById('nameSuggestions');
-    const term = document.getElementById('newName').value.trim().toLowerCase();
-    const medaled = medaledBaseAthletes();
-    const matches = term ? medaled.filter(a=>a.name.toLowerCase().includes(term)) : medaled;
-    if(matches.length === 0){
-      box.style.display = 'none';
-      box.innerHTML = '';
-      return;
-    }
-    const medalIcon = {gold:'🥇 1º', silver:'🥈 2º', bronze:'🥉 3º'};
-    box.innerHTML = matches.slice(0,8).map(a=>{
-      const m = medalOf(a);
-      return `<div class="suggestion-item" data-suggest="${a.id}"><span>${a.name}</span><span class="suggestion-medal">${medalIcon[m]} · ${catLabelOf(a)}</span></div>`;
-    }).join('');
-    box.style.display = 'block';
-  }
-  document.getElementById('newName').addEventListener('input', ()=>{
-    document.getElementById('newLinkedId').value = '';
-    updateNameSuggestions();
-  });
-  document.getElementById('newName').addEventListener('focus', updateNameSuggestions);
-  document.getElementById('nameSuggestions').addEventListener('click', (e)=>{
-    const item = e.target.closest('[data-suggest]');
-    if(!item) return;
-    const a = BASE_ATHLETES.find(x=>x.id===item.dataset.suggest);
-    if(!a) return;
-    document.getElementById('newName').value = a.name;
-    document.getElementById('newLinkedId').value = a.id;
-    document.getElementById('nameSuggestions').style.display = 'none';
-  });
-  document.addEventListener('click', (e)=>{
-    if(!e.target.closest('#newName') && !e.target.closest('#nameSuggestions')){
-      const box = document.getElementById('nameSuggestions');
-      if(box) box.style.display = 'none';
-    }
-  });
-  document.getElementById('confirmAdd').addEventListener('click', ()=>{
-    const name = document.getElementById('newName').value.trim();
-    const area = document.getElementById('newArea').value.trim();
-    const time = document.getElementById('newTime').value || nowStr();
-    const total = parseInt(document.getElementById('newTotal').value, 10);
-    const linkedId = document.getElementById('newLinkedId').value || null;
-    if(!name){
-      alert('Digite o nome do atleta.');
-      return;
-    }
-    const id = 'abs_' + Date.now() + '_' + Math.floor(Math.random()*1000);
-    CUSTOM_ATHLETES.push({
-      id, cat:'absoluto', name,
-      area: area || 'Absoluto',
-      time, total, linkedId
-    });
-    pushHistory(`${name}: adicionado(a) ao Absoluto`);
-    saveCustomAthletes();
-    ensureAthleteState({id, total});
-    document.getElementById('newName').value = '';
-    document.getElementById('newArea').value = '';
-    document.getElementById('newLinkedId').value = '';
-    document.getElementById('nameSuggestions').style.display = 'none';
-    document.getElementById('addForm').style.display = 'none';
-    render();
-  });
-
-  document.getElementById('cardsContainer').addEventListener('click', (e)=>{
-    const removeBtn = e.target.closest('[data-remove]');
-    if(removeBtn){
-      if(confirm('Remover este atleta do absoluto do painel?')){
-        const rid = removeBtn.dataset.remove;
-        const removed = CUSTOM_ATHLETES.find(x=>x.id===rid);
-        CUSTOM_ATHLETES = CUSTOM_ATHLETES.filter(x=>x.id!==rid);
-        delete state[rid];
-        editModeCards.delete(rid);
-        delete editSelection[rid];
-        if(removed) pushHistory(`${removed.name}: removido(a) do Absoluto`);
-        saveCustomAthletes();
-        saveState();
-        render();
-      }
-      return;
-    }
-
-    const checkinBtn = e.target.closest('[data-checkin]');
-    if(checkinBtn){
-      const cid = checkinBtn.dataset.checkin;
-      const a = allAthletes().find(x=>x.id===cid);
-      checkinState[cid] = !checkinState[cid];
-      if(a) pushHistory(`${a.name}: ${checkinState[cid] ? 'chegada marcada' : 'chegada desmarcada'}`);
-      saveCheckin();
-      render();
-      return;
-    }
-
-    const toggleBtn = e.target.closest('[data-edittoggle]');
-    if(toggleBtn){
-      const id = toggleBtn.dataset.edittoggle;
-      if(editModeCards.has(id)){
-        editModeCards.delete(id);
-        delete editSelection[id];
-      } else {
-        editModeCards.add(id);
-      }
-      render();
-      return;
-    }
-
-    const stripeBtn = e.target.closest('[data-editstripe]');
-    if(stripeBtn){
-      const [id, idxStr] = stripeBtn.dataset.editstripe.split(':');
-      editSelection[id] = parseInt(idxStr, 10);
-      render();
-      return;
-    }
-
-    const setBtn = e.target.closest('[data-editset]');
-    if(setBtn){
-      const [id, idxStr, res] = setBtn.dataset.editset.split(':');
-      const idx = parseInt(idxStr,10);
-      const a = allAthletes().find(x=>x.id===id);
-      state[id][idx] = res;
-      delete editSelection[id];
-      if(a) pushHistory(`${a.name}: ${fightLabel(a, idx)} corrigida para ${res==='W'?'Venceu':'Perdeu'} (edição)`);
-      saveState();
-      render();
-      return;
-    }
-
-    const clearBtn = e.target.closest('[data-editclear]');
-    if(clearBtn){
-      const [id, idxStr] = clearBtn.dataset.editclear.split(':');
-      const idx = parseInt(idxStr,10);
-      const a = allAthletes().find(x=>x.id===id);
-      state[id][idx] = null;
-      delete editSelection[id];
-      if(a) pushHistory(`${a.name}: resultado da ${fightLabel(a, idx)} apagado (edição)`);
-      saveState();
-      render();
-      return;
-    }
-  });
-
-  function renderNextUpBanner(){
-    const el = document.getElementById('nextUpBanner');
-    if(!isEventDay()){ el.style.display = 'none'; return; }
-    const candidates = allAthletes().filter(a=>
-      a.total > 0 && statusOf(a) === 'wait' && a.time >= nowStr()
-    );
-    if(candidates.length === 0){ el.style.display = 'none'; return; }
-    candidates.sort((a,b)=>a.time.localeCompare(b.time));
-    const next = candidates[0];
-    el.style.display = 'block';
-    el.textContent = `⏭️ Próximo: ${next.name} — ${next.area} às ${next.time}`;
-  }
-
-  function tickClock(){
-    document.getElementById('clockTime').textContent = nowStr();
-    const el = document.getElementById('eventBanner');
-    if(isEventDay()){
-      el.textContent = '🥋 Hoje é dia de campeonato! Boa sorte, equipe!';
-      el.className = 'event-banner today';
-    } else {
-      const d = daysUntilEvent();
-      if(d > 0){
-        el.textContent = `Faltam ${d} dia${d>1?'s':''} para o campeonato — sábado, 29/08.`;
-      } else if(d === 0){
-        el.textContent = '🥋 Hoje é dia de campeonato! Boa sorte, equipe!';
-        el.className = 'event-banner today';
-        renderNextUpBanner();
-        return;
-      } else {
-        el.textContent = 'O campeonato já aconteceu.';
-      }
-      el.className = 'event-banner';
-    }
-    renderNextUpBanner();
-  }
-  setInterval(()=>{ tickClock(); render(); }, 30000);
-  tickClock();
-
-  document.getElementById('sharedModeToggle').addEventListener('click', async ()=>{
-    if(!sharedMode){
-      if(!confirm('Isso vai deixar os resultados visíveis para qualquer pessoa que abrir este mesmo painel (outros celulares/professores). Deseja ligar a sincronização?')){
-        return;
-      }
-    } else {
-      if(!confirm('Isso vai voltar este celular para os dados privados dele (deixa de sincronizar com os outros). Continuar?')){
-        return;
-      }
-    }
-    await setSharedMode(!sharedMode);
-  });
-
-  document.getElementById('exportBtn').addEventListener('click', ()=>{
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      state, customAthletes: CUSTOM_ATHLETES, checkinState, historyLog
+  if(e.target.id === 'absAdd'){
+    const name = $('#absName').value.trim();
+    if(!name){ $('#absName').focus(); toast('Digite o nome do atleta'); return; }
+    const linked = $('#absLinked').value;
+    const base = ATHLETES.find(x=>x.id===linked && x.name===name);
+    const a = {
+      id: 'abs_' + Date.now().toString(36), custom:true, day: eventDayToday() || 'dom',
+      name, area: $('#absArea').value.trim() || '?', time: $('#absTime').value || '',
+      total: parseInt($('#absTotal').value,10) || 1,
+      info: base ? base.info.split(' · ').slice(0,2).join(' · ') : '', linkedId: base ? base.id : null,
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'tt-team-backup-' + todayStr() + '-' + nowStr().replace(':','') + '.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  });
-
-  document.getElementById('importBtn').addEventListener('click', ()=>{
-    document.getElementById('importInput').click();
-  });
-  document.getElementById('importInput').addEventListener('change', (e)=>{
-    const file = e.target.files[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev)=>{
-      try{
-        const payload = JSON.parse(ev.target.result);
-        if(!confirm('Isso vai substituir os dados atuais deste painel pelos dados do backup importado. Continuar?')){
-          e.target.value = '';
-          return;
-        }
-        state = payload.state || {};
-        CUSTOM_ATHLETES = payload.customAthletes || [];
-        checkinState = payload.checkinState || {};
-        historyLog = payload.historyLog || [];
-        allAthletes().forEach(ensureAthleteState);
-        pushHistory('Backup importado.');
-        await saveState();
-        await saveCustomAthletes();
-        await saveCheckin();
-        render();
-        alert('Backup importado com sucesso.');
-      }catch(err){
-        alert('Não consegui ler esse arquivo. Verifique se é um backup gerado por este painel.');
-      }
-      e.target.value = '';
-    };
-    reader.readAsText(file);
-  });
-
-  function renderHistoryPanel(){
-    const panel = document.getElementById('historyPanel');
-    if(historyLog.length === 0){
-      panel.innerHTML = '<div class="history-empty">Nenhuma alteração registrada ainda.</div>';
-      return;
-    }
-    panel.innerHTML = historyLog.slice().reverse().map(h=>
-      `<div class="history-item"><b>${h.time}</b> — ${h.message}</div>`
-    ).join('');
+    DB.custom.push(a); log(`${name}: adicionado(a) ao absoluto`); persist();
+    $('#absName').value=''; $('#absLinked').value=''; $('#absArea').value='';
+    render(); toast(`${name} adicionado(a) ao absoluto`);
+    return;
   }
-  document.getElementById('toggleHistoryBtn').addEventListener('click', ()=>{
-    const panel = document.getElementById('historyPanel');
-    const isHidden = panel.style.display === 'none';
-    if(isHidden){ renderHistoryPanel(); }
-    panel.style.display = isHidden ? 'block' : 'none';
-  });
+  if(e.target.id === 'copyBtn'){
+    const t = summaryText();
+    const done = ()=>toast('Resumo copiado. É só colar no WhatsApp.');
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(t).then(done, ()=>fallbackCopy(t, done));
+    } else fallbackCopy(t, done);
+  }
+});
+function fallbackCopy(t, done){
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ prompt('Copie o resumo:', t); }
+  ta.remove();
+}
+document.addEventListener('input', e=>{ if(e.target.id === 'absName') $('#absLinked').value = ''; });
 
-  // Atualização periódica quando o modo sincronizado está ligado
-  setInterval(async ()=>{
-    if(!sharedMode) return;
-    const remoteState = await loadState();
-    const remoteCustom = await loadCustomAthletes();
-    const remoteCheckin = await loadCheckin();
-    const remoteHistory = await loadHistory();
-    const changed = JSON.stringify(remoteState) !== JSON.stringify(state)
-      || JSON.stringify(remoteCustom) !== JSON.stringify(CUSTOM_ATHLETES);
-    if(changed){
-      state = remoteState;
-      CUSTOM_ATHLETES = remoteCustom;
-      checkinState = remoteCheckin;
-      historyLog = remoteHistory;
-      allAthletes().forEach(ensureAthleteState);
-      render();
-      if(document.getElementById('historyPanel').style.display !== 'none'){
-        renderHistoryPanel();
-      }
-    }
-  }, 15000);
+$('#resetBtn').addEventListener('click', ()=>{
+  if(!confirm('Apagar TODOS os resultados, chegadas e o absoluto deste aparelho? Essa ação não pode ser desfeita.\n\nDica: baixe um backup antes.')) return;
+  DB = {results:{}, checkin:{}, custom:[], history:[]};
+  log('Painel zerado'); persist(); render(); toast('Painel zerado');
+});
+$('#exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify({app:'ttpainel', event:EVENT.key, exportedAt:new Date().toISOString(), data:DB}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url;
+  a.download = `tt-team-${EVENT.key}-${todayISO()}-${hhmm(now()).replace(':','')}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000);
+});
+$('#importBtn').addEventListener('click', ()=>$('#importFile').click());
+$('#importFile').addEventListener('change', e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const p = JSON.parse(rd.result);
+      const d = p.data || p;
+      if(!d || typeof d !== 'object' || !d.results) throw new Error('formato');
+      if(p.event && p.event !== EVENT.key && !confirm('Esse backup é de outro campeonato. Importar mesmo assim?')) return;
+      if(!confirm('Substituir os dados deste aparelho pelos do backup?')) return;
+      DB = {results:d.results||{}, checkin:d.checkin||{}, custom:d.custom||[], history:d.history||[]};
+      log('Backup importado'); persist(); render(); toast('Backup importado');
+    }catch(err){ alert('Não consegui ler esse arquivo. Use um backup baixado por este painel.'); }
+    finally{ e.target.value = ''; }
+  };
+  rd.readAsText(f);
+});
+$('#historyBtn').addEventListener('click', ()=>{
+  historyOpen = !historyOpen; $('#history').hidden = !historyOpen; if(historyOpen) renderHistory();
+});
 
-  (async function init(){
-    sharedMode = await loadSharedPref();
-    updateSharedModeUI();
-    state = await loadState();
-    CUSTOM_ATHLETES = await loadCustomAthletes();
-    checkinState = await loadCheckin();
-    historyLog = await loadHistory();
-    render();
-  })();
+// atualiza relógio / "é agora" a cada 20s, sem atrapalhar quem está digitando
+setInterval(()=>{
+  const typing = document.activeElement && ['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName);
+  if(typing){ renderHeader(); return; }
+  render();
+}, 20000);
+// outra aba aberta no mesmo aparelho
+window.addEventListener('storage', async e=>{ if(e.key === STORE_KEY){ const d = await store.load(); if(d){ DB = Object.assign({results:{}, checkin:{}, custom:[], history:[]}, d); render(); } } });
+
+(async function init(){
+  const d = await store.load();
+  if(d) DB = Object.assign({results:{}, checkin:{}, custom:[], history:[]}, d);
+  // limpa resultados inválidos (ex.: dados de outro campeonato)
+  for(const id in DB.results){
+    const a = all().find(x=>x.id===id);
+    if(!a || !Array.isArray(DB.results[id])){ delete DB.results[id]; continue; }
+    DB.results[id] = DB.results[id].filter(v=>v==='W'||v==='L').slice(0, a.total);
+    const r = DB.results[id]; const cut = r.indexOf('L'); if(cut !== -1) r.length = cut + 1;
+  }
+  render();
+})();
+
+// exposto só para testes no console
+window.__painel = {all, status, medal, res, roundName, get DB(){ return DB; }};
 })();
 </script>
 </body>
